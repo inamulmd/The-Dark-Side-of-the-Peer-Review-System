@@ -1,0 +1,19 @@
+import { notFound } from "next/navigation";
+import Identity from "@/components/identity";
+import Workspace from "@/components/workspace";
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ path?: string[] }>;
+}) {
+  const { path } = await params;
+  const screen = path?.join("/") ?? "login";
+  if (["login", "register", "verify", "forgot", "reset"].includes(screen))
+    return <Identity key={screen} screen={screen} />;
+  if (
+    ["dashboard", "profile", "notifications", "users", "audit"].includes(screen)
+  )
+    return <Workspace key={screen} screen={screen} />;
+  notFound();
+}

@@ -1,0 +1,209 @@
+# PeerLens AI · System design
+
+Phase 2 proposal · 16 December 2026 · [Project index](PROJECT_STATUS.md) · [SRS](docs/requirements/SRS.md) · [Schema and ER](docs/architecture/DATA_MODEL.md) · [HTTP contracts](docs/api/V1.md) · [AI specification](docs/architecture/AI.md)
+
+## Phase 3 implementation record · 17 December 2026
+
+The [local runbook](README.md) and running FastAPI OpenAPI schema describe the current interface. The diagrams below also show future components. In Phase 3 the browser uses the Next.js App Router and same-origin API proxy. FastAPI and Next.js run directly on Windows. Compose hosts a PostgreSQL 16 database with pgvector and a local Mailpit SMTP sink. Separate temporary services receive automated test data. The Redis container is opt-in and document workers belong to Phase 4.
+
+- **Identity.** The authentication repository resolves an opaque session digest, checks a live grant and account state, locks the account and binds the principal and acting role for the transaction. Unauthenticated registration grants author only. Argon2id protects passwords. Verification and reset links carry single-use tokens in URL fragments. State changes require the configured origin and authenticated writes also require the session CSRF value.
+- **Data boundary.** Alembic and the first-admin operator use the database owner. FastAPI connects as `peerlens_api` without superuser or row-security bypass. The second migration narrows identity reads to the authentication context, self or the administrative directory. Restricted profiles and affiliations stay personal. Admin revocation uses a checked database function. A database login is privileged service infrastructure. Transaction settings set by trusted Python code are not a substitute for protecting the service credential.
+- **Storage choices.** Identity is currently one `users` record plus private `profiles`, dated institutional rows and `interests`. The canonical person graph, publication history and full policy schema remain planned. SQLAlchemy Core bound statements own the current queries. Separate repository and service packages when manuscript workflows add multiple callers. The inbox contains account events only.
+- **Limits.** This is local development with a loopback HTTP cookie, local inbox, auth attempt throttling and scoped audit events. Production TLS, remote mail, a deployment secret store, complete rate budgets, retention, backup recovery, document confidentiality tests and private model integration are outstanding. Avoid exposing the local stack beyond loopback.
+
+## 1. Deployment and boundaries
+
+One repository, one FastAPI application and one schema. The Linux worker imports the same domain services as the API. A separate process lets the browser stay responsive during parsing and inference. Splitting services further would complicate consistency between reservations, permissions and reviews without a demonstrated load requirement.
+
+```mermaid
+flowchart TB
+    Browser[Browser and PDF viewer] -->|Same origin| Web[Next.js interface]
+    Web -->|Private API calls| API[FastAPI v1 and session boundary]
+    Browser -->|Same-origin API proxy| API
+    subgraph App[Python modular monolith]
+        API --> Policy[Role and resource policy]
+        Policy --> Services[Domain services and state transitions]
+        Services --> Repo[Scoped SQLAlchemy repositories]
+        Worker[Celery worker] --> Services
+        Worker --> AI[PDF and ML pipelines]
+        AI --> LLM[Local generation adapter]
+        Dispatch[Job dispatcher] --> Repo
+    end
+    Repo --> DB[(PostgreSQL and pgvector)]
+    Dispatch -->|Opaque job IDs| Q[(Redis broker)]
+    Q --> Worker
+    Services --> Store[(Private document volume)]
+    AI --> Models[(Read-only model cache)]
+    AI --> Parser[Isolated parser without network]
+    LLM -. consent and configured policy only .-> External[Optional remote inference]
+    Snapshot[(Approved research snapshot)] --> Eval[Offline evaluation process]
+    Eval --> Results[(Run manifests and aggregates)]
+```
+
+**Trust boundaries.** The browser is untrusted. Next.js never holds a database credential. No static caching of private pages, embeddings, PDF bytes or signed responses. Forward cookies only to the same-origin API. Keep database, broker, model service and storage off public ports. Bind local development to loopback. Only a restricted import process fetches public metadata. Default runtime inference has no external network route. Store secrets outside the repository.
+
+### Data flow, level 0
+
+```mermaid
+flowchart LR
+    A[Author] -->|Metadata, PDF, replies| P((0 PeerLens))
+    P -->|Own status and released feedback| A
+    R[Reviewer] -->|Expertise, conflicts, review| P
+    P -->|Invitation, permitted text, suggestions| R
+    E[Editor] -->|Selection, investigation, decision| P
+    P -->|Ranked evidence, progress, reviews| E
+    H[Administrator] -->|Policy and grants| P
+    P -->|Health and redacted audit| H
+    S[Approved sources] -->|Permitted metadata| P
+    P -->|Approved research aggregates| T[Research operator]
+```
+
+### Data flow, level 1
+
+```mermaid
+flowchart TB
+    A[Author] -->|Draft and version| P1((1 Intake))
+    P1 -->|Original bytes| D1[(D1 Private files)]
+    P1 -->|Owner, checksum, state| D2[(D2 Editorial records)]
+    D1 -->|Scoped file| P2((2 Extract and index))
+    D2 -->|Version and mode| P2
+    P2 -->|Sections and vectors| D3[(D3 Derived evidence)]
+    R[Reviewer] -->|Profile and declarations| D4P((3 Curate profiles))
+    S[Approved sources] -->|Citable works| D4P
+    D4P -->|Verified facts| D4[(D4 Expertise and relationships)]
+    D4 -->|Dated edges and profile| P3((4 Screen and rank))
+    D3 -->|Features| P3
+    D2 -->|Reservations| P3
+    P3 -->|Evidence and exclusions| E[Editor]
+    E -->|Human selection| P4((5 Assign and review))
+    P4 -->|Invitation and authorized evidence| R
+    R -->|Response and human review| P4
+    D3 -->|Scoped passages| P4
+    P4 -->|Reviews and assignment state| D2
+    D2 -->|Submitted reviews| P5((6 Evaluate and release))
+    E -->|Decision and release selection| P5
+    P5 -->|Decision and release event| D2
+    P5 -->|Approved package| A
+    H[Administrator] -->|Configuration| P6((7 Govern and monitor))
+    P6 -->|Policy| D2
+    D2 -->|Job state and audit| P6
+    P6 -->|Health| H
+    P6 -->|Approved metrics| T[Research operator]
+```
+
+### One invitation under concurrent demand
+
+```mermaid
+sequenceDiagram
+    actor E as Editor
+    participant API as Assignment service
+    participant DB as PostgreSQL
+    actor R as Reviewer
+    E->>API: Invite from run for version
+    API->>DB: Lock manuscript then reviewer capacity row
+    API->>DB: Recheck scope, policy, dates, conflicts and remaining slots
+    alt Eligible and current
+        API->>DB: Insert pending invitation, audit and notification in transaction
+        API-->>E: Reservation created
+        R->>API: Accept with conflict attestation
+        API->>DB: Lock in same order and recheck expiry, grant and facts
+        alt Still eligible
+            API->>DB: Consume reservation and create one assignment atomically
+            API-->>R: Scoped version permission
+        else Changed circumstances
+            API->>DB: Close invitation, free slot and record reason
+            API-->>R: Invitation no longer available
+        end
+    else Stale or ineligible
+        API-->>E: Conflict with safe reason and refresh instruction
+    end
+```
+
+## 2. Module ownership
+
+| Module | Responsibilities and interfaces | Critical invariant |
+|---|---|---|
+| Identity and policy | Sessions, profile, roles, per-resource permissions, field projections and revocation | Session and database context derived server-side on every transaction |
+| Submission and editorial | Own drafts, private document handles, screen, transitions, revisions, decisions and releases | Only a human command can submit or decide. Never update an immutable version. |
+| Reviewer directory | Dated affiliations, domains, verified works, availability and declarations | Distinguish unverified links from dates and identities confirmed by a source |
+| Assignment | Invitations, reservations, assignment access, conflict rechecks and deadline reminders | One slot per pending invitation or active assignment, never both |
+| Review | Private drafts, criterion scores, attestation, evidence links, approved author projection | Review text and AI suggestions have different authorship and storage |
+| M1, M2 · Documents and understanding | Byte validation → ordered spans → topic and method candidates → versioned vectors | No inferred missing passages |
+| M3, M4 · Matching and conflict | Read fixed snapshot, project NetworkX graph, resolve eligibility, calculate terms, persist complete trace | Conflict is an eligibility decision outside the weighted sum |
+| M5 · Overlap | Authorized corpus partition → lexical and dense candidates → aligned passages | No global private index accessible to users |
+| M6, M7 · Review assistance | Retrieve within permitted representation, generate, validate and route to reviewer | No mutation tools or editorial rights for any model |
+| M8 · Blind review | Derivative, identity scan, manual clearance, sanitized downstream analysis | All reviewer-facing artifacts derive from the approved bytes |
+| M9–M11 · Analysis | Criterion disagreement, reporting checklist, version comparison and human resolution | Analysis cannot close a concern or trigger an outcome |
+| M12 · Analytics and notifications | Scoped queries, status transitions, read receipts, filtered exports and usage | Reconcile against persistent records and projected release status |
+| Operations and research | Jobs, logs, model registry, isolated import, frozen evaluation, metrics | Live private documents cannot enter model training or benchmarks by default |
+
+Routes validate DTOs and call a domain command. Domain services validate permission and transition, manage one transaction and call repositories. Repositories bind principal, resource and purpose for every query. ML functions take typed immutable inputs and return evidence plus provenance. They cannot import routes, mutate editorial tables or fetch arbitrary URLs. External adapters implement storage, mail, inference and metadata boundaries.
+
+## 3. Decisions and failure handling
+
+**ADR 01 · Durable jobs.** Insert job row and pending-dispatch flag with the originating transaction. A dispatcher claims committed rows with a short lease and publishes only IDs. Reconcile pending and expired leases after crashes. Consumers compare expected version, permissions, input digest and current policy before work and again before committing. Unique request fingerprints and compare-and-set completion prevent duplicate effects. Redis is a broker, never the source of truth. One heavy worker, prefetch one, time and memory caps. Retry transient errors twice with backoff and jitter. Reject unsafe input immediately. Expose queued, running, succeeded, failed, cancelled and unavailable states. Redact errors. Never retry paid inference blindly after an ambiguous response.
+
+**ADR 02 · Isolation.** PostgreSQL row security with default deny, forced policies on private tables, scoped views and column grants. Runtime users are non-owner without bypass rights. Migration is a separate credential. Reset transaction-local context on pool return. Reviewer reads go through assignment and approved representation joins. Worker credentials are purpose limited. Test owner versus peer, revoked grants and pooled session reuse. See [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html).
+
+**ADR 03 · Identity and intake.** Use opaque random server-side session cookies (Secure outside isolated loopback, HttpOnly, SameSite), rotating hashed tokens, CSRF verification and origin checks on writes. Argon2id with measured cost, generic reset messages, rate limits and revocation on password or role changes. Quarantine uploads under generated keys, validate type, signature, size and parser result, reject encryption, isolate extraction with no network, restricted filesystem and limits. Serve authorized streams with private no-store, generic names and type enforcement. Protect volumes and backups with host encryption. Follow OWASP guidance on [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+
+**ADR 04 · Privacy and retention.** Local inference first. A provider switch alone is insufficient for disclosure. Require venue permission, recorded consent covering the specific version, purpose and provider, plus a second check at execution. Revoke on withdrawal. Never send identities or unrelated passages. Treat document instructions as untrusted text, separate them from instructions, allow no model tools and verify all evidence independently. See [OWASP prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html). No training on private data. Proposed demo retention is 24 h for failed staging files and 30 days after demo closure for private content, derived vectors, traces and backups. Obtain institution-approved periods and exception rules before real use. Purge dependent artifacts, cache and files, record a content-free deletion event and reapply deletions after restore.
+
+**ADR 05 · Monitoring.** Structured events include request ID, pseudonymous principal, action, resource ID, status, duration and error code. Audit role changes, sensitive reads, invitation/revocation, overrides of investigatory holds, model runs, submission, release and deletion. Avoid raw prompts, text or credentials. Restrict audit reading and disallow updates by runtime roles. Probe liveness separately from database, storage, broker, worker freshness and model readiness. A down generator degrades assistance only.
+
+## 4. Candidate stack and resource plan
+
+Version lines are proposed compatibility targets, not installed or tested locks. At Phase 3 resolve supported patched releases, audit advisories, test migrations and CPU wheels together and retain exact lockfiles, model revisions and container digests. A failure of one dependency is grounds to adjust its line before locking.
+
+| Layer | Selection | Reason and integration check |
+|---|---|---|
+| Browser | Node 22 LTS with current patches, Next.js 16 App Router, React 19, TypeScript 5, Tailwind 4, shadcn/ui, Lucide | Typed routes and accessible reusable components. [Next.js requirements](https://nextjs.org/docs/app/guides/upgrading/version-16) allow Node 22. Run ESLint explicitly. |
+| Interaction | TanStack Query 5, React Hook Form 7, Zod, Recharts, PDF.js via React-PDF, Cytoscape.js | Clear scoped caches on logout. Runtime form validation, charts, page coordinates and interactive graph. Pin matching PDF.js worker. |
+| HTTP | CPython 3.12 via [uv](https://docs.astral.sh/uv/), FastAPI, Pydantic 2, Uvicorn, SQLAlchemy 2, psycopg 3, Alembic | One typed REST/OpenAPI contract, normal transactions, migrations and shared Python inference code. |
+| Persistence | PostgreSQL 16 with [pgvector 0.8.x](https://github.com/pgvector/pgvector), private disk via storage interface | Relational integrity, text search and exact vector search in one access boundary. Move to private object storage only when needed. |
+| Jobs | Celery 5 with Redis-compatible broker, Linux Compose via WSL2 | [Celery does not support native Windows](https://docs.celeryq.dev/en/stable/faq.html#does-celery-support-windows). Check [Docker Desktop prerequisites](https://docs.docker.com/desktop/setup/install/windows-install/) and licensing. Select a supported Redis release with compatible license before locking. |
+| PDFs | pdfplumber first, PyMuPDF if distribution permits, optional Tesseract | Preserve coordinates and test columns and tables. [PyMuPDF is dual licensed](https://pymupdf.readthedocs.io/en/latest/about.html). Decide AGPL compatibility before adoption. |
+| ML | NumPy, pandas, scikit-learn, CPU PyTorch, Sentence Transformers, NetworkX | Reproducible baselines, small cached vectors, inspectable relationship paths. Evaluate spaCy, KeyBERT and larger encoders only as measured alternatives. |
+| Generation | Local llama.cpp with quantized test model and Pydantic validation, optional LangGraph after baseline | Bounded offline generation. No hosted dependency or mandatory orchestration framework for retrieval. |
+| QA and delivery | Git, GitHub Actions, Compose, pytest, HTTPX, Ruff, mypy, Vitest, Playwright, ESLint, TypeScript, OpenAPI and optional Postman | Contract, authorization, integration, scientific regression and browser tests against real disposable PostgreSQL. |
+
+Target i5-1235U, 16 GB RAM, Iris Xe and 512 GB SSD. Keep Windows and IDE headroom. Start with one worker, two CPU inference threads, embedding batches of eight, one loaded encoder and one generation request. Evict inactive models, cap model cache and use a 2,048-token trial generation context. Disable OCR and advanced models by default. Measure peak process and WSL memory before raising limits. Never require CUDA.
+
+## 5. Proposed repository tree
+
+The current workspace is the project root. This tree is the target layout. The Phase 3 implementation keeps small identity modules directly under `backend/app/` and adds directories as each workflow grows.
+
+```text
+Peer-review/
+  MASTER_PROMPT.md  PROJECT_STATUS.md  ARCHITECTURE.md  EXPERIMENTS.md
+  README.md  .env.example  .gitignore  docker-compose.yml
+  .github/workflows/{checks,evaluation}.yml
+  frontend/
+    app/{(public),(account),author,reviewer,editor,admin,notifications}/
+    components/{ui,layout,charts,documents}/
+    features/{identity,submissions,matching,review,decisions,analytics}/
+    hooks/  lib/  services/  types/  public/  tests/{unit,e2e}/
+    package.json  package-lock.json  tsconfig.json  next.config.ts
+  backend/
+    app/
+      main.py  api/v1/  core/  db/  models/  schemas/  repositories/
+      services/{identity,manuscripts,reviewers,assignments,reviews,editorial,analytics}/
+      integrations/{storage,mail,providers,metadata}/  workers/  utils/
+      ai/
+        document_processing/  preprocessing/  classification/  embeddings/
+        recommendation/  knowledge_graph/  conflict_detection/  similarity_detection/
+        rag/  agents/  anonymization/  disagreement/  reproducibility/  revisions/  evaluation/
+    alembic/versions/  alembic.ini  pyproject.toml  uv.lock
+    tests/{unit,integration,contracts,security,fixtures}/
+  research/
+    datasets/{manifests,annotation_guides}/  notebooks/  experiments/
+    benchmarks/  results/  visualizations/
+  infrastructure/{docker,scripts}/
+  docs/
+    requirements/SRS.md  architecture/{AI,DATA_MODEL}.md  api/V1.md
+    research/{PROPOSAL,DATA}.md  DELIVERY.md  diagrams/  report/  presentation/
+```
+
+Use an external private data root for original files, anonymized derivatives, database volumes, model caches, snapshots, annotations, run traces, demo fixtures and backups. Exclude real environment files, credentials, PDFs, local databases, caches, restricted datasets and generated content from version control. Track safe manifests, checksums where permitted, source code and approved aggregates only.
+
+The future `.env.example` documents database and broker URLs, storage and cache paths, session lifetime and secret reference, allowed origin, mail transport, upload limits, model ID and revision, concurrency, provider mode, external disclosure switch (off), token/time budgets and retention intervals. Startup must reject unsafe defaults outside development. Persist ranking and conflict policies by version in the database.

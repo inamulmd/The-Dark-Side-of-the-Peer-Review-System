@@ -1,0 +1,77 @@
+# PeerLens AI · Project status
+
+**17 December 2026 · Phase 3 local foundation implemented and tested.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+
+The current application supports registration, local email verification, password recovery, session rotation and logout, academic profiles, scoped dashboards, account notifications, four roles, administrator-managed grants and audit history. Manuscripts and AI are still planned. There are no experimental results or public deployment.
+
+Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
+
+**Academic title**
+
+*Explainable Reviewer Recommendation Under Conflict and Workload Constraints for Human-Led Academic Peer Review*
+
+Md Inamul Haque · Haldia Institute of Technology · B.Tech final-year major project
+
+## Start here
+
+The primary test is whether the hybrid ranker can improve independently judged expertise without concentrating assignments or allowing confirmed conflicts. The proposed system lets an editor examine a score and its sources, select reviewers and release a decision. A reviewer controls the final review. AI cannot assign reviewers, submit critiques or decide outcomes.
+
+| First-task items | Planning deliverable | Where to read |
+|---|---|---|
+| 1–7 | Overview, title, abstract, problem, literature, gap, objectives, questions and hypotheses | [Academic proposal and references](docs/research/PROPOSAL.md) |
+| 8–10, 12, 17 | SRS, functional and non-functional acceptance tests, scope, roles, use cases and lifecycle | [Software requirements](docs/requirements/SRS.md) |
+| 11, 25–28 | Feasibility, twelve-week phases, risks, costs, PowerShell setup plan and demonstration | [Delivery plan](docs/DELIVERY.md) |
+| 13–14, 18, 23–24 | System and module design, data flows, sequence, technology choices and planned folder tree | [Architecture and decisions](ARCHITECTURE.md) |
+| 15–16 | PostgreSQL dictionary, constraints, access, indexes, deletion rules and Mermaid ER views | [Data model](docs/architecture/DATA_MODEL.md) |
+| 19–20 | Twelve AI modules, mathematical ranking specification and worked example | [AI and ML pipeline](docs/architecture/AI.md) |
+| 21 | Sources, access restrictions, sampling, leakage controls and annotation protocol | [Data strategy](docs/research/DATA.md) |
+| 22 | Six requested experiments plus editor escalation study, metrics, uncertainty and reproducibility | [Experiment register](EXPERIMENTS.md) |
+| Phase 2 supplement | Versioned endpoint proposals, authorization, payloads, errors, filters and rate limits | [REST contracts](docs/api/V1.md) |
+
+## Decisions in this draft
+
+- One editorial office and one handling editor per case. One immutable version per round, normally two valid human reviews. Single-blind first. A human decision and release are separate commands.
+- Modular monolith with FastAPI, Next.js, PostgreSQL and pgvector. Linux worker under WSL2 or Compose on the Windows laptop. Local CPU embeddings and inference, external processing disabled by default.
+- Use the proposed 40/25/15/10/10 weighting as a starting point. Preserve content weight under missing evidence. Treat confirmed conflicts as blocks and unresolved risks as holds. Scores are ranking values, never probabilities.
+- Evaluate ranking and workload in separate controlled tests. Real judgments, simulated loads, synthetic checks and demonstration accounts have distinct purposes. No claim of novelty or improvement before evidence.
+- Protect the P0 workflow and E1. Prioritize disagreement and version comparison from P1 for the complete demo. Defer advanced agents, global optimization and production hosting.
+
+## Milestones
+
+| Phase | Status | Exit evidence still required |
+|---|---|---|
+| 1 · Requirements and research | Draft ready | Confirm usable data, rights, assessor availability and institutional guidance. Expand preliminary literature review for final report. |
+| 2 · System design | Draft ready | Validate pilot policies, local environment, model and library licenses and compatibility before locking versions. |
+| 3 · Foundation | Local checks passed | [GitHub Actions runs](https://github.com/inamulmd/The-Dark-Side-of-the-Peer-Review-System/actions/workflows/checks.yml) track remote checks. CPU encoder feasibility check deferred to the NLP phase. |
+| 4–5 · Manuscript and NLP | Phase 4 next | Start with protected drafts and PDF intake, then page evidence, topics and cached embeddings. |
+| 6–7 · Recommendation and conflict | Pending | Baselines, inspectable scores, hard blocks and transactional reservations |
+| 8–10 · Review and editorial | Pending | Cited suggestions, human submissions, disagreement, revision, decision and explicit release |
+| 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
+| 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
+
+## Open risks and next actions
+
+1. Confirm qualified assessors and a rights-cleared pilot sample. The public expertise benchmark cannot establish complete per-paper recall. If recruitment fails, narrow the claim.
+2. Review proposed conflict windows, quorum, release and retention rules with the supervisor or venue. No institutional policy is assumed.
+3. Measure CPU encoder memory and generation quality with an authorized public text when adding model dependencies. Local PostgreSQL, pgvector, Docker and the web stack have passed foundation checks.
+4. The [GitHub repository](https://github.com/inamulmd/The-Dark-Side-of-the-Peer-Review-System) uses `main` for the project source. Keep Mailpit, credentials and all development services local.
+
+## Verification log
+
+The planning checks covered all 28 requested items and all 37 routes listed in the brief. The expanded REST plan has 92 distinct method/path combinations. All 110 foreign keys in the 61-table dictionary match the four ER diagrams. The twelve-week plan includes objectives, dependencies, tasks, files, implementation choices, checks, exit criteria, troubleshooting and suggested commits in every phase.
+
+Mermaid syntax and local Markdown references were checked with temporary parsers outside the project.
+
+### Phase 3 · Local checks on Windows
+
+| Component | Evidence |
+|---|---|
+| Infrastructure | `docker compose --profile test up -d --wait` with distinct PostgreSQL and Mailpit services. Runtime connects with a non-owner login. Development schema at `0002_identity_scope` with pgvector 1.0.0. |
+| Backend | `backend/app`, `backend/alembic` and `backend/tests`. Migration upgrade → downgrade → upgrade on the disposable DB. Ruff and strict mypy passed. Four pytest integration tests passed covering auth, access, expiry, stale updates, RLS, grants, throttling and revocation. |
+| Frontend | `frontend/app` and `frontend/components`. TypeScript, ESLint, Next production build and two Vitest tests passed. Desktop and mobile screenshots inspected. |
+| Browser | Two Playwright tests passed with a temporary real API, PostgreSQL and local SMTP inbox. Registration, verification, saved profile after reload, logout, recovery, notification state and 360px layout checked. Form submission is gated until hydration and uses POST to keep credentials out of URLs. |
+| Operations | HTTP 200 for the sign-in page and Mailpit. The same-origin API reported ready. Development DB had zero accounts after the test run. `.github/workflows/checks.yml` is provided for CI. |
+
+All software tests use synthetic identities. The local mail sink is visible to other users of the machine. This is a development foundation. Confidential manuscript storage, deployment hardening and research evaluation remain untested.
+
+Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

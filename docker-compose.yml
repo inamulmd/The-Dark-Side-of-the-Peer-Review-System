@@ -1,0 +1,39 @@
+name: peerlens
+x-postgres: &postgres
+  image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+  environment:
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run the setup script first}
+    POSTGRES_DB: peerlens
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d $$POSTGRES_DB"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+services:
+  db:
+    <<: *postgres
+    ports: ["127.0.0.1:${DB_PORT:-55432}:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+  inbox:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports: ["127.0.0.1:${SMTP_PORT:-11025}:1025", "127.0.0.1:18025:8025"]
+  broker:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    profiles: ["jobs"]
+  test-db:
+    <<: *postgres
+    profiles: ["test"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run the setup script first}
+      POSTGRES_DB: peerlens_test
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+  test-inbox:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: ["test"]
+    ports: ["127.0.0.1:11026:1025", "127.0.0.1:18026:8025"]
+
+volumes:
+  db-data:
