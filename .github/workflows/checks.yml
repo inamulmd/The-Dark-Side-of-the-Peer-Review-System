@@ -29,6 +29,8 @@ jobs:
           umask 077
           printf 'POSTGRES_PASSWORD=%s\nPEERLENS_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
           docker compose --profile test up -d --wait test-db test-inbox
+      - name: Build isolated PDF parser
+        run: docker build -t peerlens-parser:phase4 -f backend/Dockerfile.pdf backend
       - name: Python checks and PostgreSQL migrations
         working-directory: backend
         run: |

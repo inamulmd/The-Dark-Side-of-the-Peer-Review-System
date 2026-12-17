@@ -12,8 +12,22 @@ export default async function Page({
   if (["login", "register", "verify", "forgot", "reset"].includes(screen))
     return <Identity key={screen} screen={screen} />;
   if (
-    ["dashboard", "profile", "notifications", "users", "audit"].includes(screen)
+    [
+      "dashboard",
+      "profile",
+      "notifications",
+      "users",
+      "audit",
+      "manuscripts",
+      "routing",
+    ].includes(screen)
   )
     return <Workspace key={screen} screen={screen} />;
+  if (
+    path?.length === 2 &&
+    path[0] === "manuscripts" &&
+    /^[0-9a-f-]{36}$/i.test(path[1])
+  )
+    return <Workspace key={screen} screen="manuscripts" paperId={path[1]} />;
   notFound();
 }

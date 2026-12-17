@@ -11,14 +11,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, workspace
+from app import auth, manuscripts, workspace
 from app.config import settings
 from app.security import DB
+from app.workers.pdf import lifespan
 
-app = FastAPI(title="PeerLens", version="0.1.0")
+app = FastAPI(title="PeerLens", version="0.2.0", lifespan=lifespan)
 log = logging.getLogger("uvicorn.error")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(workspace.router, prefix="/api/v1")
+app.include_router(manuscripts.router, prefix="/api/v1")
 
 
 def error(
@@ -53,6 +55,18 @@ async def boundary(
             and request.headers.get("origin") != settings().origin
         ):
             response: Response = error(request, 403, "Open PeerLens at its configured address.")
+        elif (
+            request.url.path.rstrip("/").endswith("/upload")
+            and request.method == "POST"
+            and not request.headers.get("content-length", "").isdigit()
+        ):
+            response = error(request, 411, "Include the upload length.")
+        elif (
+            request.url.path.rstrip("/").endswith("/upload")
+            and request.method == "POST"
+            and int(request.headers["content-length"]) > 21 * 1024 * 1024
+        ):
+            response = error(request, 413, "PDFs must be at most 20 MiB.")
         else:
             response = await call_next(request)
     except SQLAlchemyError as exc:
@@ -83,7 +97,7 @@ def health(conn: DB) -> dict[str, str]:
     ready = conn.scalar(
         text("""
         SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector')
-        AND (SELECT count(*) FROM roles)=4
+        AND (SELECT count(*) FROM roles)=4 AND to_regclass('public.pdf_jobs') IS NOT NULL
     """)
     )
     if not ready:

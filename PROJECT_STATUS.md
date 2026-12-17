@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**17 December 2026 · Phase 3 local foundation implemented and tested.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**17 December 2026 · Phase 4 manuscript management passed local checks.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-The current application supports registration, local email verification, password recovery, session rotation and logout, academic profiles, scoped dashboards, account notifications, four roles, administrator-managed grants and audit history. Manuscripts and AI are still planned. There are no experimental results or public deployment.
+The local application supports verified accounts, academic profiles, roles, audit history, protected manuscript drafts, PDF validation and storage, editor routing, screening, page-level extraction, metadata corrections and withdrawal. Reviewer matching, review rounds and AI assistance remain planned. There are no experimental results or public deployment.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -43,7 +43,8 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 1 · Requirements and research | Draft ready | Confirm usable data, rights, assessor availability and institutional guidance. Expand preliminary literature review for final report. |
 | 2 · System design | Draft ready | Validate pilot policies, local environment, model and library licenses and compatibility before locking versions. |
 | 3 · Foundation | Local checks passed | [GitHub Actions runs](https://github.com/inamulmd/The-Dark-Side-of-the-Peer-Review-System/actions/workflows/checks.yml) track remote checks. CPU encoder feasibility check deferred to the NLP phase. |
-| 4–5 · Manuscript and NLP | Phase 4 next | Start with protected drafts and PDF intake, then page evidence, topics and cached embeddings. |
+| 4 · Manuscript management | Local checks passed | See the verification log below for the tested workflow and limitations. |
+| 5 · NLP and embeddings | Next | Build revisioned text chunks from approved sources, reviewer profiles and publications. Measure one isolated CPU retrieval and cache replay. |
 | 6–7 · Recommendation and conflict | Pending | Baselines, inspectable scores, hard blocks and transactional reservations |
 | 8–10 · Review and editorial | Pending | Cited suggestions, human submissions, disagreement, revision, decision and explicit release |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
@@ -73,5 +74,15 @@ Mermaid syntax and local Markdown references were checked with temporary parsers
 | Operations | HTTP 200 for the sign-in page and Mailpit. The same-origin API reported ready. Development DB had zero accounts after the test run. `.github/workflows/checks.yml` is provided for CI. |
 
 All software tests use synthetic identities. The local mail sink is visible to other users of the machine. This is a development foundation. Confidential manuscript storage, deployment hardening and research evaluation remain untested.
+
+### Phase 4 · Manuscript workflow on Windows
+
+- **Implementation.** Migration `0003_manuscripts`, `backend/app/manuscripts.py`, `backend/app/services/manuscripts`, `backend/app/workers/pdf.py`, `backend/app/ai/document_processing`, `backend/Dockerfile.pdf` and `frontend/features/submissions`. The dashboard counts permitted rows. [REST details](docs/api/V1.md) and [local setup](README.md) cover the new routes and parser image.
+- **Persistence.** Ran Alembic upgrade, downgrade to base and upgrade on the disposable PostgreSQL database. Applied the forward migration to development and confirmed `0003_manuscripts` with zero accounts and zero submissions.
+- **Backend.** Built `peerlens-parser:phase4`. Ruff, strict mypy and nine pytest tests passed. Tests exercise SHA-256, replacement history, denied reads, byte ranges, coauthor exclusion, duplicate submission, correction overlays, withdrawal, a simulated timeout and recovery of a stale job. Synthetic fixture checks include one- and two-column layouts, a continuation page, line rectangles, tables, captions, image-only input, corrupt and encrypted PDFs, the 50-page limit and an oversized upload.
+- **Web.** `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (two tests) and `npm.cmd run build` passed. Inspected desktop draft, phone draft and extraction screenshots. A single-page running header initially displaced the inferred title. The parser now flags an isolated margin line, retains it in the source and checks the next line for the title.
+- **Scope.** Draft uploads have a history and the first submitted version is frozen. A later phase adds decision-driven revision rounds. The current processor uses text embedded in the PDF. It cannot recover image-only text or guarantee reading order. Editor eligibility checks account identity and declared emails. Full conflict analysis, anonymization, antivirus, retention policy and deployment hardening remain open.
+- **Browser and preview.** All three Playwright tests passed with `npm.cmd run test:e2e`. The manuscript test uses separate author, administrator and editor sessions. It covers draft persistence, upload, 360px layout, submission, routing, screening, extraction, an author correction approved by the editor and a denied editor read after withdrawal. Stopped the temporary services and confirmed the development web and Mailpit pages returned HTTP 200. The same-origin API reported ready.
+- **Next task.** Implement Phase 5 preprocessing, preserve page and section provenance, and record CPU encoder feasibility before ranking. Keep synthetic checks separate from research samples.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

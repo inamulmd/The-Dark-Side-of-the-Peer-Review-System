@@ -8,6 +8,8 @@ import {
   ChevronRight,
   CircleUserRound,
   Inbox,
+  FileText,
+  Route,
   LayoutDashboard,
   Library,
   ListChecks,
@@ -32,9 +34,13 @@ import {
 import { Brand } from "./brand";
 import Profile from "./profile";
 import Governance from "./governance";
+import { LibraryView, Routing } from "@/features/submissions/library";
+import Submission from "@/features/submissions/submission";
 
 const navigation = [
   ["dashboard", "Overview", LayoutDashboard],
+  ["manuscripts", "Manuscripts", FileText],
+  ["routing", "Editor routing", Route],
   ["profile", "My profile", CircleUserRound],
   ["notifications", "Notifications", Bell],
   ["users", "User access", Users],
@@ -120,7 +126,13 @@ function Notices({ data, full }: { data: State; full: boolean }) {
   );
 }
 
-export default function Workspace({ screen }: { screen: string }) {
+export default function Workspace({
+  screen,
+  paperId,
+}: {
+  screen: string;
+  paperId?: string;
+}) {
   const [data, setData] = useState<State>();
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
@@ -178,13 +190,17 @@ export default function Workspace({ screen }: { screen: string }) {
     );
   const { me, counts, domains } = data;
   const isAdmin = me.active_role === "admin";
-  const items = navigation.filter(
-    ([key]) => isAdmin || !["users", "audit"].includes(key),
+  const items = navigation.filter(([key]) =>
+    key === "manuscripts"
+      ? ["author", "editor"].includes(me.active_role)
+      : isAdmin || !["users", "audit", "routing"].includes(key),
   );
   const label = items.find(([key]) => key === screen)?.[1];
   const metrics = [
     ["Research domains", counts.domains, Library],
-    ["Affiliations", counts.institutions, Building2],
+    counts.manuscripts !== undefined
+      ? (["Manuscripts", counts.manuscripts, FileText] as const)
+      : (["Affiliations", counts.institutions, Building2] as const),
     isAdmin
       ? (["Active accounts", counts.active_users, Users] as const)
       : (["Active sessions", counts.sessions, Monitor] as const),
@@ -290,6 +306,17 @@ export default function Workspace({ screen }: { screen: string }) {
                       </div>
                     ))}
                   </div>
+                  {counts.manuscripts !== undefined && (
+                    <Link
+                      className="panel row between submission-link"
+                      href="/manuscripts"
+                    >
+                      {me.active_role === "author"
+                        ? "Open my manuscripts"
+                        : "Open assigned manuscripts"}{" "}
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  )}
                   <div className="overview-grid">
                     <Notices data={data} full={false} />
                     <section className="panel profile-card">
@@ -318,6 +345,13 @@ export default function Workspace({ screen }: { screen: string }) {
                   </div>
                 </>
               )}
+              {screen === "manuscripts" &&
+                (paperId ? (
+                  <Submission id={paperId} me={me} domains={domains} />
+                ) : (
+                  <LibraryView me={me} />
+                ))}
+              {screen === "routing" && <Routing me={me} />}
               {screen === "profile" && (
                 <Profile
                   me={me}

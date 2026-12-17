@@ -45,6 +45,7 @@ export type Counts = {
   unread: number;
   sessions: number;
   active_users?: number;
+  manuscripts?: number;
 };
 
 export class ApiError extends Error {
@@ -63,12 +64,13 @@ export async function api<T>(
   revision?: number,
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !(body instanceof FormData))
+    headers["Content-Type"] = "application/json";
   if (user) headers["X-CSRF-Token"] = user.csrf;
   if (revision !== undefined) headers["If-Match"] = `"${revision}"`;
   const res = await fetch("/api/v1" + path, {
     method,
-    body: JSON.stringify(body),
+    body: body instanceof FormData ? body : JSON.stringify(body),
     headers,
     cache: "no-store",
     credentials: "same-origin",

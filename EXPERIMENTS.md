@@ -2,6 +2,8 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+**Phase 4 engineering record, 17 December 2026.** Generated ReportLab fixtures exercise section continuity, two-column reading order, ruled tables, captions, scans, encrypted and corrupt input, and the page cap. See [the tests](backend/tests/test_manuscripts.py). These checks supply no real-world extraction accuracy estimate. Before indexing a pilot corpus, obtain permission and independently label representative layouts, including mixed scans and equations. Track page order, missing content and heading errors separately.
+
 **Phase 3 engineering record, 17 December 2026.** Synthetic identity workflows now use a separate PostgreSQL database and local inbox. Browser tests and access checks are recorded in [the project tracker](PROJECT_STATUS.md). They verify software behavior only. They supply no reviewer judgments, model accuracy, performance benchmark or manuscript corpus. E1–E7 remain pending.
 
 This is a prospective protocol. Neither synthetic cases nor the worked arithmetic example supply evidence of generalization. Record deviations and their dates before inspecting test outcomes. Freeze the smallest credible study first.

@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-The foundation includes a Next.js interface, FastAPI, PostgreSQL with pgvector, private sessions, verification and recovery messages captured in Mailpit, academic profiles, four roles, a scoped inbox and a basic dashboard. Administrators can grant or revoke roles, disable verified accounts and read an audit log. New accounts always start as authors. Dashboard totals come from database queries. Unimplemented manuscript and AI workflows have no controls or invented statistics.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. New accounts start as authors. Authors can save drafts, upload versioned PDFs, submit and track papers. Administrators manage access, route submissions by ID and inspect audit history. Handling editors can screen a paper, extract text locally and check corrections against the original PDF. Reviewer matching and editorial decisions are planned.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -24,6 +24,7 @@ npm.cmd --version
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup.ps1
 docker compose up -d --wait db inbox
 uv sync --directory backend --locked
+docker build -t peerlens-parser:phase4 -f backend/Dockerfile.pdf backend
 uv run --directory backend alembic upgrade head
 npm.cmd --prefix frontend ci
 ```
@@ -63,6 +64,17 @@ uv run --directory backend --locked python -m app.bootstrap operator@example.org
 
 Sign in again and select **Administrator** from the workspace selector. In **User access**, find a second verified account and grant Reviewer or Editor. Saving access ends the affected account's sessions. That person signs in again and chooses their workspace. An administrator cannot change their own privileges. The bootstrap command refuses to create a second administrator.
 
+### Try a manuscript
+
+1. Use three distinct verified test accounts for author, administrator and editor. Assign the editor role from **User access**. Have the editor sign in again after the grant.
+2. In the author workspace open **Manuscripts → New manuscript**. Save a title, abstract, comma-separated keywords, ordered authors with their affiliations and email addresses, and at least one domain. Include the signed-in author.
+3. Choose a searchable PDF of at most 20 MiB and 50 pages. Select **Upload PDF** and wait for validation. Check the PDF and its checksum. A rejected replacement leaves the last valid file selected. **Confirm submission** freezes that copy and the metadata.
+4. As administrator, open **Editor routing** and assign a verified editor who is independent of the author list. The page lists IDs without manuscript titles or files.
+5. As the assigned editor, open **Manuscripts**, choose the paper, check eligibility and start screening. Confirm that the format and permission to process have been checked. Select **Extract text**. Inspect the page, line coordinates, detected tables and warnings against the original.
+6. Authors can propose corrections to extracted metadata. Editors can verify and apply them. The original extraction remains available. Withdrawal cancels pending work, removes editor access and keeps the author's history.
+
+The API worker requires a running Docker engine with Linux containers. Rebuild the parser after changes to the parser code or lockfile. If a job reports an unavailable parser, check `docker image inspect peerlens-parser:phase4` and run the build command above. Upload a rejected file again after fixing the cause. Editors can retry a failed extraction. An image-only PDF requires a searchable replacement, and this build has no OCR. For an unusable frozen original, withdraw and create a new draft. Formal revision rounds come later.
+
 ### Stop and restart
 
 Use Ctrl+C in each foreground terminal, then `docker compose stop db inbox`. Restart using the two terminal commands above. After new migrations, run `uv run --directory backend alembic upgrade head` before starting FastAPI. Never delete a database volume to solve a password mismatch. Restore the matching private environment file.
@@ -86,6 +98,7 @@ The web client never needs database passwords. Do not prefix them with `NEXT_PUB
 Tests use isolated services and synthetic accounts. Start them with the following PowerShell commands. Run from the root. Stop a running Next development server before Playwright to avoid a development build lock.
 
 ```powershell
+docker build -t peerlens-parser:phase4 -f backend/Dockerfile.pdf backend
 docker compose --profile test up -d --wait test-db test-inbox
 Push-Location backend
 try {
@@ -112,4 +125,4 @@ docker compose --profile test stop test-db test-inbox
 
 The Playwright suite launches its own web and API processes. It reads test verification and recovery messages from the separate Mailpit API. Screenshots in `frontend/test-results` are ignored. The [CI workflow](.github/workflows/checks.yml) also checks migration rollback on an ephemeral database. Never run a downgrade on data that must be retained.
 
-These checks cover the Phase 3 foundation. The system still requires hardening, stakeholder policy decisions and independent experiments before any claims about reliability, review quality or recommendation effectiveness.
+Tests cover accounts and manuscript processing with generated PDFs. The parser checks PDF structure and rejects common interactive features. It provides no antivirus guarantee. Production hardening, retention policy, independent evaluation and more layout testing remain open.

@@ -5,6 +5,7 @@
 .private/
 *.log
 *.pdf
+!backend/Dockerfile.pdf
 *.sql.gz
 .venv/
 __pycache__/

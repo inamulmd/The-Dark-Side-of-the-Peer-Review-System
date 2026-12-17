@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   devIndicators: false,
+  experimental: { proxyClientMaxBodySize: "22mb" },
   poweredByHeader: false,
   async rewrites() {
     const port = process.env.PEERLENS_TEST === "1" ? 8100 : 8000;

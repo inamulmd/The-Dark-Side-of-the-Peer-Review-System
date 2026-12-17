@@ -89,6 +89,8 @@ def dashboard(conn: DB, user: Actor) -> dict[str, Any]:
         .mappings()
         .one()
     )
+    if user.role in ("author", "editor"):
+        counts["manuscripts"] = conn.scalar(text("SELECT count(*) FROM manuscripts"))
     if user.role == "admin":
         counts["active_users"] = conn.scalar(
             text("SELECT count(*) FROM users WHERE status='active'")
