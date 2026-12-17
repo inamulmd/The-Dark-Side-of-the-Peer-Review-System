@@ -364,7 +364,7 @@ export default function Workspace({
               {screen === "expertise" && (
                 <Expertise me={me} domains={domains} />
               )}
-              {screen === "reviewers" && <Directory />}
+              {screen === "reviewers" && <Directory me={me} />}
               {screen === "profile" && (
                 <Profile
                   me={me}

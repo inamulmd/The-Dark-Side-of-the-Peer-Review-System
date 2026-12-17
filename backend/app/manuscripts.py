@@ -12,7 +12,7 @@ from app.accounts import check_revision
 from app.db import audit
 from app.schemas import Body
 from app.security import DB, Actor, Admin
-from app.services import semantic
+from app.services import matching, semantic
 from app.services.manuscripts import JOB_FIELDS, MAX_BYTES, PAPER_FIELDS, paper, queue, record
 
 router = APIRouter(tags=["Manuscripts"])
@@ -409,6 +409,9 @@ def status(key: UUID, user: Actor, conn: DB) -> Data:
         index_job = semantic.lookup(conn, key=key)
         if index_job is not None:
             return index_job
+        ranking = matching.lookup(conn, key=key)
+        if ranking is not None:
+            return ranking
         raise HTTPException(404, "Job not found.")
     return dict(row)
 
@@ -418,6 +421,8 @@ def evidence(key: UUID, user: Actor, conn: DB) -> Data:
     job = status(key, user, conn)
     if job["status"] != "succeeded":
         raise HTTPException(409, "No successful result for this job.")
+    if job["kind"] == "recommend":
+        return matching.report(conn, job)
     if job["kind"] in ("analyze", "profile"):
         return job
     if job["kind"] == "validate":

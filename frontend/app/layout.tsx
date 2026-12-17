@@ -4,6 +4,7 @@ import "@fontsource/source-serif-4/latin-400-italic.css";
 import "./globals.css";
 import "@/features/submissions/submissions.css";
 import "@/features/semantic/semantic.css";
+import "@/features/matching/matching.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

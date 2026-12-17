@@ -4,6 +4,7 @@ import { api, message, type Account, type Domain, type List } from "@/lib/api";
 import { IndexControl, useRecord, type IndexJob } from "./indexing";
 
 type Work = {
+  verification: "verified" | "self_reported";
   id: string;
   title: string;
   abstract: string;
@@ -33,8 +34,12 @@ const tags = (text: FormDataEntryValue | null) =>
 function Works({
   works,
   remove,
+  verify,
+  busy,
 }: {
   works: Work[];
+  verify?: (id: string, evidence: string) => void;
+  busy?: boolean;
   remove?: (id: string) => void;
 }) {
   const [confirm, setConfirm] = useState("");
@@ -44,13 +49,45 @@ function Works({
         <article key={w.id} className="source-section">
           <strong>{w.title}</strong>
           <p>
-            {w.source} · Self-reported{w.published && " · " + w.published}
+            {w.source} ·{" "}
+            {w.verification === "verified"
+              ? "Verified by editor"
+              : "Self-reported"}
+            {w.published && " · " + w.published}
           </p>
           {w.doi && <p>DOI {w.doi}</p>}
           {w.abstract && (
             <details>
               <summary>Publication abstract</summary>
               <p>{w.abstract}</p>
+            </details>
+          )}
+          {verify && w.verification !== "verified" && (
+            <details>
+              <summary>Verify authorship</summary>
+              <p>
+                Check the author list and publication date against an
+                independent source. A verified earlier work may support a
+                recommendation.
+              </p>
+              <form
+                className="paper-stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  verify(
+                    w.id,
+                    String(new FormData(e.currentTarget).get("source")),
+                  );
+                }}
+              >
+                <label>
+                  Verification source
+                  <input required name="source" minLength={3} maxLength={500} />
+                </label>
+                <button className="secondary" disabled={busy}>
+                  Confirm authorship
+                </button>
+              </form>
             </details>
           )}
           {remove &&
@@ -306,6 +343,8 @@ export function Expertise({ me, domains }: { me: Account; domains: Domain[] }) {
                 <p>
                   When listed, editors see your name, research profile,
                   publications and capacity. Your account email stays private.
+                  Add a current affiliation in your profile for direct conflict
+                  checks.
                 </p>
                 <label className="choice">
                   <input
@@ -373,7 +412,7 @@ type Entry = {
   tags: string[];
   publications: number;
 };
-export function Directory() {
+export function Directory({ me }: { me: Account }) {
   const [data, setData] = useState<List<Entry>>();
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
@@ -407,6 +446,24 @@ export function Directory() {
     } catch (e) {
       setError(message(e));
       setDetail(undefined);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function verify(id: string, evidence: string) {
+    if (!detail || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(
+        "/reviewers/" + detail.id + "/publications/" + id + "/verify",
+        "POST",
+        { evidence },
+        me,
+      );
+      setDetail(await api<Profile>("/reviewers/" + detail.id));
+    } catch (e) {
+      setError(message(e));
     } finally {
       setBusy(false);
     }
@@ -497,7 +554,13 @@ export function Directory() {
             ) : (
               <p>No publications listed</p>
             )}
-            {detail?.id === r.id && <Works works={detail.publications} />}
+            {detail?.id === r.id && (
+              <Works
+                works={detail.publications}
+                busy={busy}
+                verify={r.id === me.id ? undefined : verify}
+              />
+            )}
           </article>
         ))}
         {data?.next_cursor && (

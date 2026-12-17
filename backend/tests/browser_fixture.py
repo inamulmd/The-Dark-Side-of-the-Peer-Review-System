@@ -22,12 +22,16 @@ def seed():
         for role in ("author", "admin", "editor", "reviewer"):
             email = f"browser-{uuid4().hex}@example.org"
             result[role] = email
+            name = "Browser " + role
+            if role == "reviewer":
+                name += " " + uuid4().hex[:8]
+                result["reviewerName"] = name
             user = conn.scalar(
                 text("""
               INSERT INTO users(email,display_name,password_hash,status,verified_at)
               VALUES (:email,:name,:hash,'active',now()) RETURNING id
             """),
-                {"email": email, "name": "Browser " + role, "hash": hasher.hash(password)},
+                {"email": email, "name": name, "hash": hasher.hash(password)},
             )
             if role == "editor":
                 result["editorId"] = str(user)

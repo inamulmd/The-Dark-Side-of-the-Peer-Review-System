@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can screen a paper, verify the extraction and search its passages with local CPU embeddings. Reviewers maintain expertise, publications and availability. Matching and editorial decisions remain planned.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors screen papers, check extraction, search passages and compare four reviewer rankings. Reviewers control their expertise, publications and availability. Invitations and editorial decisions remain disabled.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -84,6 +84,16 @@ The API worker requires a running Docker engine with Linux containers. Rebuild t
 4. Choose positive capacity and **List me in the editor directory** to share the profile. Switch to a separate editor account and open **Reviewer directory**. Search by a name or expertise tag. Turning availability off removes the profile from directory reads.
 
 The first provisioning command downloads about 91 MB of model files into the ignored `model-cache` folder. It uses `curl.exe` on Windows and verifies all four SHA-256 digests. If indexing reports an unavailable model, rerun `uv run --directory backend --locked python -m app.ai.embeddings`. After installation, the model loads from local files. Run `uv run --directory backend --locked python -m app.ai.embeddings.measure` in a fresh terminal to measure an isolated CPU run on four synthetic strings. See [the engineering log](EXPERIMENTS.md).
+
+### Try reviewer recommendations
+
+1. Give the reviewer a current affiliation in **Edit profile** and use a distinct author, reviewer and handling editor. Missing affiliations, a possible author name match and a shared institution put a reviewer on hold.
+2. In **Reviewer directory** an independent editor can open **View publications → Verify authorship**. Check the source and enter the verification reference. Only verified, dated work published before the submission day can contribute. A reviewer can qualify through interests or expertise tags alone.
+3. Open the assigned, extracted paper as the editor. Build its search index. Under **Reviewer shortlist**, request 1–50 names. Optionally adjust the percentages to total 100 with positive weight on content. Choose **Rank reviewers**. Switching methods compares the same pool without submitting another job.
+4. Expand **How this reviewer scored** to check the signal values, effective weights, arithmetic and sources. Compare the number requested with the number returned. Review exclusions and holds separately. **Export full scores** downloads private JSON for the handling editor. Keep it outside source control.
+5. Rerun ranking after a change to profile evidence, workload or publication checks. Rebuild the index first after editorial metadata changes. Availability counts use imported workload if present. With no history the starting timeliness is 0.5. The direct checks are preliminary and no one receives an invitation.
+
+Run `uv run --directory backend --locked python ../research/experiments/ranking/run.py` from the repository root for the [synthetic comparison](research/experiments/ranking/README.md). It reads no application accounts or manuscripts.
 
 ### Stop and restart
 

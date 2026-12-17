@@ -3,6 +3,7 @@ import { Search, ExternalLink } from "lucide-react";
 import { api, message, type Account } from "@/lib/api";
 import { documentUrl, type Paper } from "@/features/submissions/types";
 import { IndexControl, useRecord, type IndexJob } from "./indexing";
+import { Shortlist } from "@/features/matching/shortlist";
 
 type Report = {
   chunks: number;
@@ -166,6 +167,7 @@ export function Analysis({
               local processing limit.
             </p>
           )}
+          <Shortlist paper={paper} me={me} key={result?.job?.id} />
           <EvidenceSearch version={paper.version_id} user={me} />
           <div className="source-section">
             <h3>Suggested domains</h3>

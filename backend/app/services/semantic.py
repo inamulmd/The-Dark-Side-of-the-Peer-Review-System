@@ -29,7 +29,16 @@ def source(conn: Connection, version: UUID | None, reviewer: UUID | None) -> Dat
     ).first()
     if not row:
         raise HTTPException(404, "Extraction unavailable.")
-    meta = row.metadata
+    values = effective_fields(conn, version, row.metadata)
+    return {
+        "extraction_id": str(row.id),
+        "sha256": row.sha256,
+        "sections": row.sections,
+        "summary": "\n".join(values.values()),
+    }
+
+
+def effective_fields(conn: Connection, version: UUID | None, meta: Data) -> dict[str, str]:
     values = {
         "title": meta["title"],
         "abstract": meta["abstract"],
@@ -43,12 +52,7 @@ def source(conn: Connection, version: UUID | None, reviewer: UUID | None) -> Dat
         {"v": version},
     ):
         values[change.field] = change.replacement
-    return {
-        "extraction_id": str(row.id),
-        "sha256": row.sha256,
-        "sections": row.sections,
-        "summary": "\n".join(values.values()),
-    }
+    return values
 
 
 def lookup(

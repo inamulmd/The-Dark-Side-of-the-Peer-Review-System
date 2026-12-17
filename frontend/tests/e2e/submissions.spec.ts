@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 
 test("author submits, administrator routes and editor checks a PDF", async ({
   page,
@@ -86,7 +87,8 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await row.getByRole("button", { name: "Assign", exact: true }).click();
   await expect(row.getByRole("button", { name: "Reassign" })).toBeVisible();
   await admin.close();
-  const editor = await browser.newPage();
+  const editorSession = await browser.newContext();
+  const editor = await editorSession.newPage();
   const keyWarnings: string[] = [];
   editor.on("console", (entry) => {
     if (entry.text().includes("two children with the same key"))
@@ -110,6 +112,107 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await editor.getByRole("button", { name: "Search passages" }).click();
   await expect(
     editor.getByRole("link", { name: "Methodology · Page 1" }),
+  ).toBeVisible();
+  const reviewer = await browser.newPage();
+  await login(reviewer, "reviewer");
+  await reviewer.getByText("Edit profile").click();
+  await reviewer.getByRole("button", { name: "Add affiliation" }).click();
+  await reviewer
+    .getByLabel("Institution", { exact: true })
+    .fill("Other browser institute");
+  await reviewer.getByLabel("Start date").fill("2020-01-01");
+  await reviewer.getByText("Save profile").click();
+  await expect(reviewer.getByText("Welcome, Browser")).toBeVisible();
+  await reviewer.getByRole("link", { name: "My expertise" }).click();
+  await reviewer
+    .getByLabel("Research interests")
+    .fill("Multilingual document retrieval");
+  await reviewer.getByLabel("Expertise tags").fill("Search, ranking, layout");
+  await reviewer.getByRole("button", { name: "Save expertise" }).click();
+  await expect(reviewer.getByText("Expertise saved")).toBeVisible();
+  await reviewer
+    .getByLabel("Publication title")
+    .fill("Synthetic browser exercise");
+  await reviewer.getByLabel("Published (optional)").fill("2018-01-01");
+  await reviewer.getByLabel("Publication source").fill("Synthetic fixture");
+  await reviewer.getByRole("button", { name: "Add publication" }).click();
+  await expect(reviewer.getByText("Synthetic browser exercise")).toBeVisible();
+  await reviewer.getByLabel("List me in the editor directory").check();
+  await reviewer.getByRole("button", { name: "Save availability" }).click();
+  await expect(reviewer.getByText("Listed for editors")).toBeVisible();
+  await reviewer.getByRole("button", { name: "Build search index" }).click();
+  await expect(
+    reviewer.getByText("Indexed locally", { exact: false }),
+  ).toBeVisible({ timeout: 65000 });
+  await reviewer.screenshot({
+    path: info.outputPath("reviewer.png"),
+    fullPage: true,
+  });
+  await reviewer.setViewportSize({ width: 360, height: 760 });
+  expect(
+    await reviewer.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  const directory = await editor.context().newPage();
+  await directory.goto("/reviewers");
+  const entry = directory
+    .locator("article")
+    .filter({ hasText: actors.reviewerName });
+  await entry.getByRole("button", { name: /View publications/ }).click();
+  await entry.getByText("Verify authorship").click();
+  await entry
+    .getByLabel("Verification source")
+    .fill("Synthetic browser source");
+  await entry.getByRole("button", { name: "Confirm authorship" }).click();
+  await expect(
+    entry.getByText("Verified by editor", { exact: false }),
+  ).toBeVisible();
+  await directory.close();
+  const shortlist = editor.getByRole("region", { name: "Reviewer shortlist" });
+  await shortlist.getByText("Adjust hybrid weights").click();
+  await shortlist.getByLabel("Profile %").fill("50");
+  await expect(
+    shortlist.getByRole("button", { name: "Rank reviewers" }),
+  ).toBeDisabled();
+  await shortlist.getByRole("button", { name: "Restore defaults" }).click();
+  await shortlist.getByRole("button", { name: "Rank reviewers" }).click();
+  await expect(
+    shortlist.getByText(actors.reviewerName, { exact: false }).first(),
+  ).toBeVisible({ timeout: 65000 });
+  const match = shortlist
+    .locator("article")
+    .filter({ hasText: actors.reviewerName })
+    .first();
+  const downloadPromise = editor.waitForEvent("download");
+  await shortlist.getByRole("link", { name: "Export full scores" }).click();
+  const download = await downloadPromise;
+  const exported = JSON.parse(readFileSync(await download.path(), "utf-8"));
+  const candidate = exported.candidates.find(
+    (r: { name: string }) => r.name === actors.reviewerName,
+  );
+  const contributions = Object.values(candidate.features.contributions) as (
+    number | null
+  )[];
+  expect(candidate.scores.D).toBeCloseTo(
+    contributions.reduce<number>((sum, x) => sum + (x ?? 0), 0),
+    12,
+  );
+  await match.getByText("How this reviewer scored").click();
+  await expect(match.getByText("Hybrid score")).toBeVisible();
+  await match.getByText("How tag coverage is weighted").click();
+  await expect(match.getByText(/layout · .* · Matched/)).toBeVisible();
+  await expect(
+    match.getByText("Synthetic browser exercise", { exact: false }),
+  ).toBeVisible();
+  await editor.setViewportSize({ width: 360, height: 760 });
+  expect(
+    await editor.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await shortlist.screenshot({ path: info.outputPath("ranking-mobile.png") });
+  await editor.setViewportSize({ width: 1440, height: 900 });
+  await shortlist.screenshot({ path: info.outputPath("ranking.png") });
+  await shortlist.getByLabel("Ranking method").selectOption("A");
+  await expect(
+    shortlist.getByText("Shared declared terms", { exact: false }).first(),
   ).toBeVisible();
   await editor.screenshot({
     path: info.outputPath("extraction.png"),
@@ -136,41 +239,11 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await expect(editor.getByRole("main").getByRole("alert")).toContainText(
     "Manuscript not found",
   );
-  const reviewer = await browser.newPage();
-  await login(reviewer, "reviewer");
-  await reviewer.getByRole("link", { name: "My expertise" }).click();
-  await reviewer
-    .getByLabel("Research interests")
-    .fill("Multilingual document retrieval");
-  await reviewer.getByLabel("Expertise tags").fill("Search, ranking");
-  await reviewer.getByRole("button", { name: "Save expertise" }).click();
-  await expect(reviewer.getByText("Expertise saved")).toBeVisible();
-  await reviewer
-    .getByLabel("Publication title")
-    .fill("Synthetic browser exercise");
-  await reviewer.getByLabel("Publication source").fill("Synthetic fixture");
-  await reviewer.getByRole("button", { name: "Add publication" }).click();
-  await expect(reviewer.getByText("Synthetic browser exercise")).toBeVisible();
-  await reviewer.getByLabel("List me in the editor directory").check();
-  await reviewer.getByRole("button", { name: "Save availability" }).click();
-  await expect(reviewer.getByText("Listed for editors")).toBeVisible();
-  await reviewer.getByRole("button", { name: "Build search index" }).click();
-  await expect(
-    reviewer.getByText("Indexed locally", { exact: false }),
-  ).toBeVisible({ timeout: 65000 });
-  await reviewer.screenshot({
-    path: info.outputPath("reviewer.png"),
-    fullPage: true,
-  });
-  await reviewer.setViewportSize({ width: 360, height: 760 });
-  expect(
-    await reviewer.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(360);
   await editor.getByRole("link", { name: "Reviewer directory" }).click();
   await expect(
     editor.getByText("Multilingual document retrieval").first(),
   ).toBeVisible();
   await reviewer.close();
   expect(keyWarnings).toEqual([]);
-  await editor.close();
+  await editorSession.close();
 });

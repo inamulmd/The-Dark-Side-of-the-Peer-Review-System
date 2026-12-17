@@ -15,7 +15,7 @@ from sqlalchemy import Connection, text
 
 from app.db import transaction
 from app.services.manuscripts import complete
-from app.workers import semantic
+from app.workers import matching, semantic
 
 
 def parse(data: bytes, kind: str) -> dict[str, Any]:
@@ -113,6 +113,8 @@ def loop(stop: Event) -> None:
             run_once()
             if not stop.is_set():
                 semantic.run_once()
+            if not stop.is_set():
+                matching.run_once()
         except Exception as exc:
             logging.getLogger("uvicorn.error").error("worker_failure %s", type(exc).__name__)
             stop.wait(4)

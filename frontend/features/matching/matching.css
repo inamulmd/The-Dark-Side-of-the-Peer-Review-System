@@ -1,0 +1,80 @@
+.ranking {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.ranking summary svg {
+  display: inline;
+  vertical-align: text-bottom;
+}
+.ranking form {
+  background: var(--base);
+  border-radius: 12px;
+  padding: 16px;
+  gap: 12px;
+}
+.ranking form input[name="k"] {
+  width: 74px;
+  margin: 0 0 0 5px;
+}
+.ranking .weight-grid,
+.ranking .comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.ranking .weight-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(106px, 100%), 1fr));
+}
+.submissions .ranking .weight-grid label {
+  font-size: 13px;
+}
+.ranking form .row:has(input[name="k"]) {
+  align-items: flex-end;
+}
+.ranking .comparison > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--base);
+}
+.ranking .comparison span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ranking .comparison strong {
+  font-size: 17px;
+}
+.ranking .match h4 {
+  margin: 16px 0 5px;
+  font-weight: 650;
+}
+.ranking .match h3 {
+  margin: 0;
+}
+.ranking .match .row {
+  margin-bottom: 6px;
+}
+.ranking .match details {
+  margin-top: 14px;
+}
+.ranking .breakdown {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(11px, 2vw, 13px);
+  text-align: right;
+  margin: 8px 0;
+}
+.ranking .breakdown th,
+.ranking .breakdown td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ranking .breakdown th:first-child {
+  text-align: left;
+}
+.ranking .breakdown tfoot {
+  font-weight: 650;
+  color: var(--accent);
+}

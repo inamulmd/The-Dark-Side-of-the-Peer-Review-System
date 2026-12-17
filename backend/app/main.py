@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, manuscripts, semantic, workspace
+from app import auth, manuscripts, matching, semantic, workspace
 from app.config import settings
 from app.security import DB
 from app.workers.pdf import lifespan
@@ -22,6 +22,7 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(workspace.router, prefix="/api/v1")
 app.include_router(manuscripts.router, prefix="/api/v1")
 app.include_router(semantic.router, prefix="/api/v1")
+app.include_router(matching.router, prefix="/api/v1")
 
 
 def error(
@@ -100,6 +101,7 @@ def health(conn: DB) -> dict[str, str]:
         SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector')
         AND (SELECT count(*) FROM roles)=4 AND to_regclass('public.pdf_jobs') IS NOT NULL
         AND to_regclass('public.representations') IS NOT NULL
+        AND to_regclass('public.ranking_runs') IS NOT NULL
     """)
     )
     if not ready:

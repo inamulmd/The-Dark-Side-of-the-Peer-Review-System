@@ -57,7 +57,9 @@ def own(conn: Connection, key: UUID) -> Data:
         dict(r)
         for r in conn.execute(
             text("""
-        SELECT id,title,abstract,doi,published,source,'self_reported' AS verification
+        SELECT id,title,abstract,doi,published,source,
+          CASE WHEN EXISTS (SELECT FROM publication_checks WHERE publication_id=publications.id)
+          THEN 'verified' ELSE 'self_reported' END AS verification
         FROM publications WHERE account=:key ORDER BY id
     """),
             {"key": key},

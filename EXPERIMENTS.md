@@ -2,6 +2,22 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 6 ranking check · 17 December 2026
+
+Ran [development protocol v1](research/experiments/ranking/README.md) on the pinned local CPU encoder. Input digest `1fded52904247b7167f8b93cb3f0d76d80d420a300e2168352bacb76cc2a5139`. The four queries share ten synthetic profiles, including one conflict, one hold and one full reviewer. Each method filled five slots on every query and assigned no ranks to those three profiles. The following are the first three IDs in the recorded rankings.
+
+| Query | A · Keywords | B · TF-IDF | C · Semantic | D · Hybrid |
+|---|---|---|---|---|
+| Q1 · Retrieval | R1 R2 R7 | R1 R2 R3 | R1 R2 R4 | R1 R7 R2 |
+| Q2 · Segmentation | R3 R6 R1 | R3 R6 R1 | R3 R6 R2 | R3 R6 R4 |
+| Q3 · Graphs | R4 R7 R6 | R4 R2 R6 | R4 R2 R6 | R4 R7 R6 |
+| Q4 · Sensors | R5 R1 R2 | R5 R1 R2 | R5 R4 R3 | R5 R6 R3 |
+| Scorable eligible pairs | 28/28 | 24/28 | 24/28 | 28/28 |
+
+R7 had tags only. B and C lacked the text needed for four scores. Removing profile similarity from D lost R6 on all four queries. Removing tag coverage lost R7 on all four. Removing P, A or T separately preserved each top five. Publication support was absent and the eligible pool had identical capacity and history, so these cases cannot test the value of those factors. Rankings include zero scores and deterministic tie breaks. Coverage alone says nothing about relevance.
+
+Independent reviewer judgments remain at zero. Precision, recall, nDCG, reciprocal rank and any claim of superiority are withheld. The future test procedure is frozen separately from the pending research split. The private local comparison output is reproducible with `uv run --directory backend --locked python ../research/experiments/ranking/run.py`.
+
 ### Phase 5 CPU feasibility check · 17 December 2026
 
 One engineering run on Windows with an Intel Core i5-1235U, about 16 GiB RAM, Python 3.12, ONNX Runtime 1.32.0 CPU, NumPy 2.5.5 and Tokenizers 0.23.3. Run `uv run --directory backend --locked python -m app.ai.embeddings.measure` in a fresh process. The input is the [four synthetic strings](research/datasets/manifests/phase5-smoke.json), one window each. Model fingerprint `418595ce6a26cd000e2a9812a8e5aa8144d4ca551ebc21c65ea1537bea39ce30`.

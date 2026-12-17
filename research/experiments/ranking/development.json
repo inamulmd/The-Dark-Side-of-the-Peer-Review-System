@@ -1,0 +1,29 @@
+{
+  "purpose": "Synthetic engineering cases only. No independent judgments.",
+  "cutoff": "2025-01-01",
+  "fit": [
+    {"interests":"document retrieval and multilingual query ranking", "tags":["IR","NLP"]},
+    {"interests":"graph neural networks machine learning representation", "tags":["graphs","ML"]},
+    {"interests":"segmentation of satellite images computer vision", "tags":["CV","segmentation"]},
+    {"interests":"translation language models and text classification", "tags":["NLP","translation"]},
+    {"interests":"sensor anomaly detection network monitoring", "tags":["IoT","anomaly detection"]}
+  ],
+  "cases": [
+    {"id":"Q1","title":"Multilingual document retrieval","abstract":"We compare query expansion with neural ranking across languages.","keywords":["IR","NLP"],"methodology":"Translate queries and rank documents."},
+    {"id":"Q2","title":"Segmentation of satellite images","abstract":"Learning pixel labels across different landscapes.","keywords":["segmentation","computer vision"],"methodology":"Image patch classification."},
+    {"id":"Q3","title":"Graph representation learning","abstract":"We train graph neural networks to predict missing edges.","keywords":["graphs","ML"],"methodology":"Aggregate neighborhood features."},
+    {"id":"Q4","title":"Sensor monitoring","abstract":"Detecting anomalies in a network of connected meters.","keywords":["IoT","anomaly detection"],"methodology":"Detect a change in a sensor stream."}
+  ],
+  "pool": [
+    {"id":"R1","interests":"Query expansion and document ranking", "tags":["information retrieval"]},
+    {"id":"R2","interests":"Neural translation for multilingual text", "tags":["natural language processing","translation"]},
+    {"id":"R3","interests":"Remote sensing and satellite image segmentation", "tags":["CV","segmentation"]},
+    {"id":"R4","interests":"Graph networks for link prediction", "tags":["graphs","machine learning"]},
+    {"id":"R5","interests":"Monitoring sensor streams for faults", "tags":["internet of things","anomaly detection"]},
+    {"id":"R6","interests":"Machine learning for classification", "tags":[]},
+    {"id":"R7","interests":"", "tags":["IR","machine learning"]},
+    {"id":"R8","interests":"Document retrieval", "tags":["IR"],"blocks":["declared_conflict"]},
+    {"id":"R9","interests":"Segmenting satellite images", "tags":["CV"],"holds":["shared_institution"]},
+    {"id":"R10","interests":"Graph neural networks", "tags":["graphs"],"assigned":2}
+  ]
+}

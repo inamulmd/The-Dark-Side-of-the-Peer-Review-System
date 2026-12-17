@@ -87,6 +87,8 @@ def availability(
 ) -> Data:
     require(user, "reviewer")
     reviewers.lock(conn, user.id, revision)
+    if body.capacity < int(conn.scalar(text("SELECT own_occupied_slots()")) or 0):
+        raise HTTPException(409, "Capacity cannot be lower than occupied slots.")
     if body.available and not body.capacity:
         raise HTTPException(422, "Choose positive capacity before joining the directory.")
     conn.execute(
