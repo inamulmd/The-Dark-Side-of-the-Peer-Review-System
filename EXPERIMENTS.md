@@ -2,6 +2,20 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 7 controlled checks · 17 December 2026
+
+Run `uv run --directory backend --locked pytest -q tests/test_screening.py` with the [disposable test services](README.md) and pinned encoder. These are engineering checks on synthetic records. They supply no independent conflict labels or plagiarism judgments.
+
+| Check | Observed behavior |
+|---|---|
+| Direct rules and graph | For the second author, a verified 28 February 2021 coauthorship blocked on 29 February 2024. One day earlier produced a hold. A verified supervisor blocked. A future record produced no finding. |
+| Additional graph evidence | Two distinct works with a verified common collaborator produced one advisory path. Reusing the same work ID removed the path. Recording the two indirect links left an accepted reviewer’s PDF accessible. |
+| Last available slot | Two handling editors submitted requests for different papers at the same barrier. One received 201 and one 409. No extra reservation succeeded. A failed replacement preserved the original reviewer’s access. |
+| Changed evidence | A new matching affiliation prevented acceptance. A late conflict immediately denied a new PDF request. Withdrawal also invalidated access. |
+| Passage evidence | One authorized synthetic source on page 7 matched the generated methodology passage. Both original text spans were retained. The bibliography was excluded. Other actors could not retrieve the report. Revoking the source made the old download unavailable. |
+
+The observations check deterministic behavior on specified cases. They cannot establish detection rates, a validated cutoff, graph superiority or real-world throughput. E2 and E3 still need independently assessed rights-cleared samples.
+
 ### Phase 6 ranking check · 17 December 2026
 
 Ran [development protocol v1](research/experiments/ranking/README.md) on the pinned local CPU encoder. Input digest `1fded52904247b7167f8b93cb3f0d76d80d420a300e2168352bacb76cc2a5139`. The four queries share ten synthetic profiles, including one conflict, one hold and one full reviewer. Each method filled five slots on every query and assigned no ranks to those three profiles. The following are the first three IDs in the recorded rankings.

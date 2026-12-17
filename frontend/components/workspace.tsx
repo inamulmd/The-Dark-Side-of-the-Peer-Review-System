@@ -39,12 +39,14 @@ import Governance from "./governance";
 import { LibraryView, Routing } from "@/features/submissions/library";
 import Submission from "@/features/submissions/submission";
 import { Expertise, Directory } from "@/features/semantic/reviewers";
+import { Invitations } from "@/features/screening/invitations";
 
 const navigation = [
   ["dashboard", "Overview", LayoutDashboard],
   ["manuscripts", "Manuscripts", FileText],
   ["routing", "Editor routing", Route],
   ["expertise", "My expertise", BookOpenText],
+  ["invitations", "Review invitations", ListChecks],
   ["reviewers", "Reviewer directory", ContactRound],
   ["profile", "My profile", CircleUserRound],
   ["notifications", "Notifications", Bell],
@@ -112,9 +114,23 @@ function Notices({ data, full }: { data: State; full: boolean }) {
       {page.items.slice(0, full ? undefined : 4).map((item) => (
         <div key={item.id} className="entry row between">
           <div>
-            {item.kind === "access_granted"
-              ? "Workspace access granted"
-              : "Password changed"}
+            {item.kind === "access_granted" ? (
+              "Workspace access granted"
+            ) : item.kind === "review_invited" ? (
+              <Link href="/invitations">New review invitation</Link>
+            ) : item.kind === "review_changed" ? (
+              <Link
+                href={
+                  data.me.active_role === "reviewer"
+                    ? "/invitations"
+                    : "/manuscripts"
+                }
+              >
+                Review assignment updated
+              </Link>
+            ) : (
+              "Password changed"
+            )}
             <p>{new Date(item.created_at).toLocaleString()}</p>
           </div>
           <button className="text-button" onClick={() => mark(item)}>
@@ -196,7 +212,7 @@ export default function Workspace({
   const { me, counts, domains } = data;
   const isAdmin = me.active_role === "admin";
   const items = navigation.filter(([key]) =>
-    key === "expertise"
+    key === "expertise" || key === "invitations"
       ? me.active_role === "reviewer"
       : key === "reviewers"
         ? me.active_role === "editor"
@@ -365,6 +381,7 @@ export default function Workspace({
                 <Expertise me={me} domains={domains} />
               )}
               {screen === "reviewers" && <Directory me={me} />}
+              {screen === "invitations" && <Invitations me={me} />}
               {screen === "profile" && (
                 <Profile
                   me={me}

@@ -2,6 +2,30 @@
 
 Phase 2 proposal · 16 December 2026 · [Project index](PROJECT_STATUS.md) · [SRS](docs/requirements/SRS.md) · [Schema and ER](docs/architecture/DATA_MODEL.md) · [HTTP contracts](docs/api/V1.md) · [AI specification](docs/architecture/AI.md)
 
+## Phase 7 implementation record · 17 December 2026
+
+[Migration 0006](backend/alembic/versions/0006_screening.py) extends the existing profile and review workload records. The extracted manuscript stays at `Extracted` while the offer state records invitation progress. Each version can have pending invitations and accepted assignments at the same time. This keeps the original correction, withdrawal and indexing paths intact. Review submission, quorum and editorial decisions remain future transitions.
+
+### Screen the whole author list
+
+The [screening API](backend/app/screening.py) and [ranking service](backend/app/services/matching.py) share the [same rules](backend/app/ai/conflict_detection/__init__.py). Identity, availability, duplicate, conflict and capacity checks come first. Current profile affiliations are compared with submitted author affiliations. Name overlap, unresolved evidence, old or undated coauthorship and shared projects require investigation. Verified supervision, declarations and verified coauthorship within the inclusive rolling calendar window block. Subtracting years from leap day falls back to 28 February. The default three years is a study assumption.
+
+The handling editor records a source, author, reviewer, relationship, dates where available and verification status. [NetworkX](backend/app/ai/knowledge_graph/__init__.py) projects verified joint works into a case-specific multigraph. The graph uses distinct cited works and a shared collaborator identifier for a two-hop path. The [editor view](frontend/features/screening/editor.tsx) displays selectable paths and a table. Indirect evidence alone is advisory. Unrecorded links remain unknown. The directory does not supply a comprehensive coauthor registry.
+
+A clearance is tied to the exact finding, version, candidate and policy. A confirmed decision also creates a durable case flag. Confirmed facts cannot be waived through the API. A factual correction currently requires operator investigation. The worker and editor both include conflict evidence in the frozen ranking digest.
+
+### Reserve one slot and recheck access
+
+[Assignment transactions](backend/app/services/assignments/__init__.py) lock the manuscript and reviewer profile and verify the ranked candidate again. In PostgreSQL one open offer per reviewer and version is permitted. A trigger writes one workload row using the offer ID. A reservation occupies a slot until its response expiry, acceptance converts it to an assignment, and closure cancels it. The due date alone never releases an assignment. Replacement reserves the new slot and closes the old offer in one transaction. Failure rolls back both effects. State changes write audit and in-app notification rows.
+
+The [reviewer inbox](frontend/features/screening/invitations.tsx) exposes a summary and deadlines. Acceptance needs a positive attestation. The server compares the policy and a digest of relevant identity, current affiliations, grants, direct evidence, decisions and restrictions at acceptance and every PDF read. A changed direct-evidence digest fails closed until a new invitation. Indirect works do not invalidate active access. A declaration releases capacity and blocks the candidate. Withdrawal or editor change closes offers in the same database transaction. The worker retires expired and invalid offers. Access checks operate independently of worker speed. The PDF function returns only the submitted file of an eligible active single-blind assignment. Other manuscript and extraction rows remain scoped to their original roles.
+
+### Local passage comparison
+
+Each handling editor builds an explicit, rights-attested set of excerpts per version. [Source and report access](backend/app/similarity.py) is limited by row policies, active editorship, current index ID, encoder and an exact corpus digest. The system has no cross-submission search. Title checks and an editor declaration exclude the same work. Differently titled versions still require human screening. Only manuscript sections have PDF coordinates. An excerpt uses its supplied source page, section and text offsets.
+
+The [comparison engine](backend/app/ai/similarity_detection/__init__.py) reuses the bounded local index. It computes Jaccard over sets of five consecutive normalized words, TF-IDF cosine fitted on authorized excerpts, and MiniLM cosine. For each target passage, positive source ranks contribute `1/(60 + rank)` per channel. A shared five-word sequence, TF-IDF at least 0.45 or semantic cosine at least 0.65 admits a pair. These are uncalibrated inspection thresholds. The report shows up to 50 pairs in fused order. Exact coverage is the union of matching original character intervals across **all** flagged pairs divided by body characters. A semantic match alone contributes no highlighted characters. Citation and quotation patterns are cues. The [comparison view](frontend/features/screening/comparison.tsx) does not infer misconduct.
+
 ## Phase 6 implementation record · 17 December 2026
 
 The assigned editor requests a ranking from [the shortlist](frontend/features/matching/shortlist.tsx). [The API](backend/app/matching.py) checks role, revision, current version and successful search index. [The service](backend/app/services/matching.py) hashes the effective fields, method text, approved pool, publication checks, workload counts, direct checks, encoder and algorithm version. Size and weights are bound separately. The latest identical request reuses its job. [The worker](backend/app/workers/matching.py) claims a five-minute lease with row locking, rechecks editor access, scores outside the transaction and checks the snapshot again before persisting. An expired lease can be reclaimed. The attempt number fences late writes. Completed runs retain immutable candidate and feature rows. Reads check the current inputs again and withhold outdated results.

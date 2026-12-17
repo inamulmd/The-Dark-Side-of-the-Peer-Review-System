@@ -9,6 +9,7 @@ from pydantic import ConfigDict, EmailStr, Field
 from sqlalchemy import text
 
 from app.accounts import check_revision
+from app.ai.conflict_detection import policy
 from app.db import audit
 from app.schemas import Body
 from app.security import DB, Actor, Admin
@@ -297,13 +298,18 @@ def document(
 ) -> Response:
     if upload_number is not None:
         require(user, "author")
-    row = conn.execute(
-        text("""
-       SELECT id,content FROM documents WHERE version_id=:v
-       AND upload_number=coalesce(:n,upload_number) ORDER BY upload_number DESC LIMIT 1
-    """),
-        {"v": version, "n": upload_number},
-    ).first()
+    if user.role == "reviewer":
+        row = conn.execute(
+            text("SELECT * FROM reviewer_pdf(:v,:policy)"), {"v": version, "policy": policy()}
+        ).first()
+    else:
+        row = conn.execute(
+            text("""
+           SELECT id,content FROM documents WHERE version_id=:v
+           AND upload_number=coalesce(:n,upload_number) ORDER BY upload_number DESC LIMIT 1
+        """),
+            {"v": version, "n": upload_number},
+        ).first()
     if not row:
         raise HTTPException(404, "Document not found.")
     data = row.content

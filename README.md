@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors screen papers, check extraction, search passages and compare four reviewer rankings. Reviewers control their expertise, publications and availability. Invitations and editorial decisions remain disabled.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers control their availability and respond to invitations. Review writing and editorial decisions are pending.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -91,9 +91,25 @@ The first provisioning command downloads about 91 MB of model files into the ign
 2. In **Reviewer directory** an independent editor can open **View publications → Verify authorship**. Check the source and enter the verification reference. Only verified, dated work published before the submission day can contribute. A reviewer can qualify through interests or expertise tags alone.
 3. Open the assigned, extracted paper as the editor. Build its search index. Under **Reviewer shortlist**, request 1–50 names. Optionally adjust the percentages to total 100 with positive weight on content. Choose **Rank reviewers**. Switching methods compares the same pool without submitting another job.
 4. Expand **How this reviewer scored** to check the signal values, effective weights, arithmetic and sources. Compare the number requested with the number returned. Review exclusions and holds separately. **Export full scores** downloads private JSON for the handling editor. Keep it outside source control.
-5. Rerun ranking after a change to profile evidence, workload or publication checks. Rebuild the index first after editorial metadata changes. Availability counts use imported workload if present. With no history the starting timeliness is 0.5. The direct checks are preliminary and no one receives an invitation.
+5. Rerun ranking after a change to profile evidence, workload or publication checks. Rebuild the index first after editorial metadata changes. Capacity now includes pending invitations and active assignments. With no history the starting timeliness is 0.5. Ranking alone sends no invitation.
 
 Run `uv run --directory backend --locked python ../research/experiments/ranking/run.py` from the repository root for the [synthetic comparison](research/experiments/ranking/README.md). It reads no application accounts or manuscripts.
+
+### Check conflicts and invite a reviewer
+
+After a Phase 6 installation, run `uv sync --directory backend --locked` and `uv run --directory backend --locked alembic upgrade head`. Restart both services. Use synthetic accounts and content.
+
+1. In the editor workspace, open a single-blind submission and build its index. Under **Conflicts and invitations**, choose **Inspect reviewer**. Look at every finding and its sources. The proposed `COAUTHOR_YEARS` setting defaults to three inclusive calendar years. Changing this policy invalidates existing offers and assignments on the next check.
+2. To test a hold, choose **Add relationship evidence**. Select a submitted author, record a shared project and its source, and save. Inspect the path. After checking the evidence, document a decision to clear the hold or confirm a conflict. Confirmed conflicts cannot be cleared here. An unverified fact needs investigation.
+3. For an indirect connection, add a verified reviewer work and a verified author work with distinct work identifiers, dates, sources and the same verified collaborator ID. The path is advisory. Names alone are insufficient to link people.
+4. Rank reviewers again after any changes. Select an eligible reviewer, open **Invite this reviewer**, enter a future response time and a later review deadline, and send. Use an additional reviewer or atomically replace an existing reviewer. **Revoke access** closes an offer or assignment. Double-blind invitations are blocked until the platform supports a cleared anonymous copy.
+5. In the recipient's reviewer workspace, open **Review invitations**. Decline, declare a conflict or attest to no known conflict and accept. Only an active assignment opens the submitted PDF. Try **Declare a conflict** after acceptance and verify that the file is no longer accessible. Refresh checks in the editor workspace. Notifications appear in the application. No email invitation is sent.
+
+### Compare passages
+
+In **Passage comparison**, provide a short excerpt from a separate work you have permission to store, compare and export. Record the source, section, page and permission. Up to 20 excerpts of 15–2,400 characters each can be used per editor and version. Never paste a confidential paper as a comparison source.
+
+Choose **Compare passages**. Check the highlighted word sequences, semantic and lexical scores, citation cues and original page. Only the supplied material is searched. **Download comparison report** saves private JSON with the source excerpts. **Revoke source permission** removes a source from future comparisons and prevents reading reports that depended on it. Local downloads remain on disk. The system retains restricted database history. Human inspection is needed for every match.
 
 ### Stop and restart
 

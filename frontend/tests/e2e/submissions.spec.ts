@@ -218,6 +218,89 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     path: info.outputPath("extraction.png"),
     fullPage: true,
   });
+  const comparison = editor.getByRole("region", { name: "Passage comparison" });
+  await comparison.getByText("Add an authorized excerpt").click();
+  await comparison.getByLabel("Source title").fill("Synthetic comparison text");
+  await comparison.getByLabel("Source reference").fill("Browser test");
+  await comparison.getByLabel("Source section").fill("Methods");
+  await comparison.getByLabel("Source page").fill("4");
+  await comparison
+    .getByLabel("Source passage")
+    .fill("The fixture uses a ruled table.");
+  await comparison.getByLabel("Permission or license").fill("Original fixture");
+  await comparison.getByRole("checkbox").check();
+  await comparison.getByText("Save excerpt").click();
+  await comparison.getByRole("button", { name: "Compare passages" }).click();
+  await expect(comparison.locator("mark").first()).toContainText("ruled table");
+  const exportedReport = editor.waitForEvent("download");
+  await comparison.getByText("Download comparison report").click();
+  const output = JSON.parse(
+    readFileSync(await (await exportedReport).path(), "utf-8"),
+  );
+  expect(output.covered).toBeGreaterThan(0);
+  await comparison.getByText("Add an authorized excerpt").click();
+  await comparison.screenshot({ path: info.outputPath("comparison.png") });
+  const checks = editor.getByRole("region", {
+    name: "Conflict checks and invitations",
+  });
+  await checks
+    .getByLabel("Inspect reviewer")
+    .selectOption({ label: actors.reviewerName });
+  await checks.getByText("Add relationship evidence").click();
+  await checks.getByLabel("Relationship type").selectOption("project");
+  await checks
+    .getByLabel("Work, project or relationship")
+    .fill("Synthetic project");
+  await checks.getByLabel("Evidence source").fill("Synthetic register");
+  await checks.getByRole("checkbox").check();
+  await checks.getByText("Save relationship").click();
+  await expect(checks.getByText("potential · Shared project")).toBeVisible();
+  await checks.getByLabel("Investigation outcome").selectOption("clear");
+  await checks
+    .getByLabel("Evidence and rationale")
+    .fill("Fixture records confirm separate teams");
+  await checks.screenshot({ path: info.outputPath("conflict.png") });
+  await checks.getByText("Record decision").click();
+  await expect(
+    checks.getByText("Decision recorded.", { exact: false }),
+  ).toBeVisible();
+  await shortlist.getByRole("button", { name: "Rank reviewers" }).click();
+  await checks.getByText("Invite this reviewer").click();
+  const future = (days: number) =>
+    new Date(Date.now() + days * 86400000).toISOString().slice(0, 16);
+  await checks.getByLabel("Respond by").fill(future(2));
+  await checks.getByLabel("Review due").fill(future(10));
+  await checks.getByRole("button", { name: "Send invitation" }).click();
+  await expect(
+    checks.getByText("Invitation sent.", { exact: false }),
+  ).toBeVisible();
+  await reviewer.goto("/invitations");
+  await expect(reviewer.getByText("Accept invitation")).toBeVisible();
+  await expect(reviewer.getByText("Open assigned PDF")).toHaveCount(0);
+  await reviewer
+    .getByLabel("I have checked for conflicts", { exact: false })
+    .check();
+  await reviewer.getByText("Accept invitation").click();
+  const assigned = reviewer.getByRole("link", { name: "Open assigned PDF" });
+  await expect(assigned).toBeVisible();
+  const pdf = await assigned.getAttribute("href");
+  expect((await reviewer.request.get(pdf!)).status()).toBe(200);
+  expect(
+    await reviewer.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await reviewer.screenshot({
+    path: info.outputPath("assignment-mobile.png"),
+    fullPage: true,
+  });
+  await reviewer.getByText("Declare a conflict").click();
+  await reviewer
+    .getByLabel("Conflict details")
+    .fill("Prior research collaboration");
+  await reviewer.getByText("Report conflict and release slot").click();
+  await expect(assigned).toHaveCount(0);
+  expect((await reviewer.request.get(pdf!)).status()).toBe(404);
+  await checks.getByText("Refresh checks").click();
+  await expect(checks.getByText("Prior research collaboration")).toBeVisible();
   await page.reload();
   await page.getByText("Suggest a correction").click();
   await page.getByLabel("Replacement").fill("Corrected test title");
@@ -230,6 +313,15 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await editor.getByText("Approve suggestion").click();
   await expect(
     editor.getByText("Editor applied", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    editor.getByRole("button", { name: "Build search index" }),
+  ).toBeVisible();
+  await expect(checks.getByText("Prior research collaboration")).toBeVisible();
+  await comparison.getByText("Synthetic comparison text · p. 4").click();
+  await comparison.getByText("Revoke source permission").click();
+  await expect(
+    comparison.getByText("Comparison unavailable", { exact: false }),
   ).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Withdraw manuscript" }).click();

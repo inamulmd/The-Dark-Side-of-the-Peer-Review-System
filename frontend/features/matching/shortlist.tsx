@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Screening } from "@/features/screening/editor";
 import { Download, ListOrdered, SlidersHorizontal } from "lucide-react";
 import { api, type Account } from "@/lib/api";
 import { stamp, type Paper } from "@/features/submissions/types";
@@ -384,8 +385,8 @@ export function Shortlist({ paper, me }: { paper: Paper; me: Account }) {
         <h2>Reviewer shortlist</h2>
         <p>
           Compare four rankings of the same reviewers. Scores measure relative
-          fit and cannot predict acceptance. Direct checks are preliminary.
-          Invitations are disabled.
+          fit and cannot predict acceptance. Inspect conflict evidence before
+          inviting a reviewer.
         </p>
       </div>
       <form
@@ -491,6 +492,12 @@ export function Shortlist({ paper, me }: { paper: Paper; me: Account }) {
       {result && "candidates" in result && !busy && (
         <Results report={result} key={result.job.id} />
       )}
+      <Screening
+        paper={paper}
+        me={me}
+        report={result && "candidates" in result && !busy ? result : undefined}
+        refresh={() => update(async () => {})}
+      />
     </section>
   );
 }

@@ -21,6 +21,7 @@ export default async function Page({
       "manuscripts",
       "routing",
       "expertise",
+      "invitations",
       "reviewers",
     ].includes(screen)
   )

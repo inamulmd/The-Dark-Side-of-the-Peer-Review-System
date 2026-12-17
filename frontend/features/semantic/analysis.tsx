@@ -4,6 +4,8 @@ import { api, message, type Account } from "@/lib/api";
 import { documentUrl, type Paper } from "@/features/submissions/types";
 import { IndexControl, useRecord, type IndexJob } from "./indexing";
 import { Shortlist } from "@/features/matching/shortlist";
+import { Comparison } from "@/features/screening/comparison";
+import { Screening } from "@/features/screening/editor";
 
 type Report = {
   chunks: number;
@@ -154,6 +156,12 @@ export function Analysis({
           }
         />
       )}
+      {result && !report && (
+        <>
+          <Screening paper={paper} me={me} />
+          <Comparison paper={paper} me={me} indexed={false} />
+        </>
+      )}
       {report && (
         <>
           <p>
@@ -168,6 +176,11 @@ export function Analysis({
             </p>
           )}
           <Shortlist paper={paper} me={me} key={result?.job?.id} />
+          <Comparison
+            paper={paper}
+            me={me}
+            key={"compare-" + result?.job?.id}
+          />
           <EvidenceSearch version={paper.version_id} user={me} />
           <div className="source-section">
             <h3>Suggested domains</h3>

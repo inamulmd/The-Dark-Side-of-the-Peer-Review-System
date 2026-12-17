@@ -1,0 +1,79 @@
+.screening {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  overflow-wrap: anywhere;
+}
+.screening .paper-stack,
+.screening.paper-stack {
+  gap: 14px;
+}
+.screening fieldset,
+.screening form,
+.screening label {
+  min-width: 0;
+}
+.screening select {
+  width: 100%;
+}
+.screening form {
+  padding: 14px;
+  margin-top: 12px;
+  background: var(--base);
+  border-radius: 10px;
+}
+.screening .secondary {
+  white-space: normal;
+  text-align: left;
+}
+.screening .secondary[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.screening h4 {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.screening mark {
+  background: #ffecac;
+  color: var(--ink);
+}
+.screening .relationship {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--base);
+}
+.relationship ol {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  list-style: none;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.relationship li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.relationship li + li::before {
+  content: "→ ";
+  color: var(--muted);
+}
+.evidence-table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: left;
+}
+.evidence-table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+  vertical-align: top;
+}
+.screening .relationship form {
+  padding: 10px 0 0;
+}

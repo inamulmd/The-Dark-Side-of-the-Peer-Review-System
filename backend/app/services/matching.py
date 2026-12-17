@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import Connection, text
 
+from app.ai.conflict_detection import policy, screen_pool
 from app.ai.embeddings import artifacts
 from app.ai.recommendation import METHODS, POLICY
 from app.db import audit
@@ -43,7 +44,8 @@ def snapshot(conn: Connection, version: UUID) -> Data:
     pool = list(conn.scalars(text("SELECT * FROM ranking_pool(:v) ORDER BY 1"), {"v": version}))
     return {
         "target": target,
-        "pool": pool,
+        "pool": screen_pool(conn, version, row.metadata["authors"], pool),
+        "screening_policy": policy(),
         "index": str(index["id"]),
         "policy": POLICY,
         "model": artifacts.FINGERPRINT,

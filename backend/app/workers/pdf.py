@@ -13,6 +13,7 @@ from uuid import uuid4
 from fastapi import FastAPI
 from sqlalchemy import Connection, text
 
+from app.ai.conflict_detection import policy
 from app.db import transaction
 from app.services.manuscripts import complete
 from app.workers import matching, semantic
@@ -110,6 +111,9 @@ def run_once() -> bool:
 def loop(stop: Event) -> None:
     while not stop.wait(1):
         try:
+            with transaction() as conn:
+                worker(conn)
+                conn.execute(text("SELECT retire_offers(:policy)"), {"policy": policy()})
             run_once()
             if not stop.is_set():
                 semantic.run_once()

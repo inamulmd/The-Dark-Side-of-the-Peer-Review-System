@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**17 December 2026 · Phase 6 reviewer recommendations.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**17 December 2026 · Phase 7 conflict checks, invitations and passage comparison.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-Assigned editors can now compare keyword overlap, TF-IDF, semantic similarity and hybrid reviewer recommendations on an indexed manuscript. Each run records evidence, score contributions, missing inputs, capacity, holds and exclusions. Reviewer profiles remain opt-in. Invitations, review rounds and decisions are pending. The [development comparison](EXPERIMENTS.md) has no independent relevance judgments.
+Editors can inspect professional relationship evidence, resolve holds, invite single-blind reviewers and compare manuscript passages with authorized excerpts. Reviewers can accept, decline or report conflicts. Access to the submitted PDF follows the active assignment. Review writing, review assistance and editorial decisions are pending. The [engineering checks](EXPERIMENTS.md) use synthetic material.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -46,7 +46,7 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 4 · Manuscript management | Local checks passed | See the verification log below for the tested workflow and limitations. |
 | 5 · NLP and embeddings | Local checks passed | Independent annotations and a rights-cleared research split remain pending. |
 | 6 · Hybrid recommendation | Local ranking checks passed | Independent research judgments and a rights-cleared split are still needed to evaluate relevance. |
-| 7 · Conflict and similarity | Pending | Dated relationships, declaration and resolution workflow, scoped passage matching and transactional invitations |
+| 7 · Conflict and similarity | Local workflow implemented | Independent judgments, permissioned research corpus, institutional policy review and anonymous derivatives are still needed. |
 | 8–10 · Review and editorial | Pending | Cited suggestions, human submissions, disagreement, revision, decision and explicit release |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
 | 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
@@ -102,6 +102,17 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Evaluation.** The [fixed runner](research/experiments/ranking/README.md) produced the same prediction digest on two runs. Keyword and hybrid scored 28 of 28 eligible pairs. TF-IDF and MiniLM scored 24 of 28. The four synthetic examples establish behavior only. Validation of relevance, workload balance and the benefit of publication evidence remains open.
 - **Limitations and recovery.** Direct checks use submitted metadata, current affiliations and explicit flags. Workload and conflict records require operator imports. Add a current affiliation for a missing-affiliation hold. Rebuild the index after a metadata correction and rerun ranking after a pool change. Publication checks require a separate editor. No live invitation or assignment runs in this phase.
 - **Suggested commit** `Show editors why reviewers match a manuscript and compare four rankings`.
-- **Next task.** Phase 7 adds dated conflict evidence, identity resolution, scoped similarity checks and transactional invitations with a fresh eligibility check at reservation time.
+
+### Phase 7 · Conflict checks, invitations and passage comparison
+
+- **Goal.** Give editors evidence for reviewer selection, protect the final slot, limit document access to active reviewers and allow comparison with an explicit source set. [Setup and walkthrough](README.md) · [Design and limits](ARCHITECTURE.md) · [API](docs/api/V1.md).
+- **Implementation.** Migration `0006_screening`, `backend/app/ai/{knowledge_graph,conflict_detection,similarity_detection}`, `backend/app/services/assignments`, `backend/app/screening.py`, `backend/app/similarity.py` and `frontend/features/screening`. NetworkX 3.7 is locked through uv. The existing CPU model handles semantic comparison. No external inference or automatic invitations.
+- **Backend verification.** Exercised upgrade and rollback in the isolated database. Ran `uv run --locked ruff check app alembic tests`, `uv run --locked mypy app` and `uv run --locked pytest -q --tb=short` in the backend. All 21 tests passed. [Phase 7 cases](backend/tests/test_screening.py) cover the inclusive boundary, indirect paths, hold clearance, hard blocks, concurrency, expiry, rejection, reassignment rollback, revocation, changed affiliation, late declaration, withdrawal and corpus isolation.
+- **Limits.** Relationship facts require evidence and verified identity links. A shared collaborator is advisory. Direct evidence changes can close an assignment as a precaution. Similarity uses limited, explicitly supplied excerpts and provisional thresholds. A report cannot establish misconduct. No external database is searched. Double-blind invitations are blocked until an anonymous derivative can be cleared. Notifications are local to the app.
+- **Recovery.** If an invitation fails, check the reviewer’s current affiliation, availability, holds, expiry and capacity, then rerun ranking. For an unavailable comparison, rebuild the version index and check source permission. Changing source scope retires older reports.
+- **Web verification.** Ran `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run test:e2e` and `npm.cmd run build`. Type checks, lint, all three unit tests, all three browser tests and the production build passed. Inspected the conflict path, highlighted passage comparison and 360px reviewer screenshots. Playwright downloaded a report, resolved a hold, sent and accepted an invitation, verified PDF access changed from 200 to 404 on declaration and revoked a source after a correction invalidated the index.
+- **Preview.** Applied `uv run --directory backend --locked alembic upgrade head` in development and verified `0006_screening`. The built sign-in page returned 200, the proxied API reported ready and the signed-out invitation request returned 401. The disposable database and inbox were stopped.
+- **Suggested commit** `Check reviewer conflicts, reserve invitations and compare authorized passages`.
+- **Next task.** Phase 8 adds an assigned reviewer workspace, grounded evidence retrieval, editable suggestions and human review submission.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).
