@@ -68,13 +68,36 @@ export async function api<T>(
     headers["Content-Type"] = "application/json";
   if (user) headers["X-CSRF-Token"] = user.csrf;
   if (revision !== undefined) headers["If-Match"] = `"${revision}"`;
-  const res = await fetch("/api/v1" + path, {
-    method,
-    body: body instanceof FormData ? body : JSON.stringify(body),
-    headers,
-    cache: "no-store",
-    credentials: "same-origin",
-  });
+  const request = () =>
+    fetch("/api/v1" + path, {
+      method,
+      body: body instanceof FormData ? body : JSON.stringify(body),
+      headers,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+  // A local proxy can lose a keep-alive connection during slow processing.
+  // Replay a read once, never a mutation or a permission denial.
+  let res: Response;
+  try {
+    res = await request();
+  } catch (error) {
+    if (method !== "GET" || !(error instanceof TypeError)) throw error;
+    res = await request();
+    return readResponse<T>(res);
+  }
+  if (
+    method === "GET" &&
+    (res.status === 502 ||
+      res.status === 504 ||
+      (res.status === 500 &&
+        !res.headers.get("content-type")?.includes("application/json")))
+  ) {
+    res = await request();
+  }
+  return readResponse<T>(res);
+}
+async function readResponse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok || !data)

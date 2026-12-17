@@ -2,6 +2,21 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 5 CPU feasibility check · 17 December 2026
+
+One engineering run on Windows with an Intel Core i5-1235U, about 16 GiB RAM, Python 3.12, ONNX Runtime 1.32.0 CPU, NumPy 2.5.5 and Tokenizers 0.23.3. Run `uv run --directory backend --locked python -m app.ai.embeddings.measure` in a fresh process. The input is the [four synthetic strings](research/datasets/manifests/phase5-smoke.json), one window each. Model fingerprint `418595ce6a26cd000e2a9812a8e5aa8144d4ca551ebc21c65ea1537bea39ce30`.
+
+| Observation | Value | Measurement boundary |
+|---|---|---|
+| Output | 384 values per window | Mean pooling and L2 normalization |
+| Cold run | 0.949 s | Includes file verification, local load, tokenization and the first batch |
+| Warm run | 0.024 s | Second encoding of the same already tokenized batch |
+| Peak process working set | 222.1 MiB | Windows peak for this Python process only |
+
+The warm run bypassed tokenization and repeated inference without database caching. The timing excludes PDF processing, network downloads, the job queue, web services and database. One small run cannot establish throughput or whole-system capacity. Integration tests separately exercise a repeated request, scope restrictions, an inactive model revision, exact vector search and correction invalidation.
+
+**Independent labeling status.** Twelve domain descriptions are configured. Zero independently labeled works are available, with no classes assessed. The engineering split is isolated. The [annotation register](research/datasets/manifests/README.md) and blank form are ready. A rights-cleared corpus and independent assessors are still required before a research split, threshold calibration or E5 accuracy claims.
+
 **Phase 4 engineering record, 17 December 2026.** Generated ReportLab fixtures exercise section continuity, two-column reading order, ruled tables, captions, scans, encrypted and corrupt input, and the page cap. See [the tests](backend/tests/test_manuscripts.py). These checks supply no real-world extraction accuracy estimate. Before indexing a pilot corpus, obtain permission and independently label representative layouts, including mixed scans and equations. Track page order, missing content and heading errors separately.
 
 **Phase 3 engineering record, 17 December 2026.** Synthetic identity workflows now use a separate PostgreSQL database and local inbox. Browser tests and access checks are recorded in [the project tracker](PROJECT_STATUS.md). They verify software behavior only. They supply no reviewer judgments, model accuracy, performance benchmark or manuscript corpus. E1–E7 remain pending.

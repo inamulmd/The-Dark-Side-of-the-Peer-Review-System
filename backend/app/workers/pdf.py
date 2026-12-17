@@ -15,6 +15,7 @@ from sqlalchemy import Connection, text
 
 from app.db import transaction
 from app.services.manuscripts import complete
+from app.workers import semantic
 
 
 def parse(data: bytes, kind: str) -> dict[str, Any]:
@@ -110,8 +111,10 @@ def loop(stop: Event) -> None:
     while not stop.wait(1):
         try:
             run_once()
+            if not stop.is_set():
+                semantic.run_once()
         except Exception as exc:
-            logging.getLogger("uvicorn.error").error("pdf_worker_failure %s", type(exc).__name__)
+            logging.getLogger("uvicorn.error").error("worker_failure %s", type(exc).__name__)
             stop.wait(4)
 
 

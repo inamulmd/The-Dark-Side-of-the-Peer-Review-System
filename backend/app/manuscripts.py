@@ -12,6 +12,7 @@ from app.accounts import check_revision
 from app.db import audit
 from app.schemas import Body
 from app.security import DB, Actor, Admin
+from app.services import semantic
 from app.services.manuscripts import JOB_FIELDS, MAX_BYTES, PAPER_FIELDS, paper, queue, record
 
 router = APIRouter(tags=["Manuscripts"])
@@ -405,6 +406,9 @@ def status(key: UUID, user: Actor, conn: DB) -> Data:
         .first()
     )
     if not row:
+        index_job = semantic.lookup(conn, key=key)
+        if index_job is not None:
+            return index_job
         raise HTTPException(404, "Job not found.")
     return dict(row)
 
@@ -414,6 +418,8 @@ def evidence(key: UUID, user: Actor, conn: DB) -> Data:
     job = status(key, user, conn)
     if job["status"] != "succeeded":
         raise HTTPException(409, "No successful result for this job.")
+    if job["kind"] in ("analyze", "profile"):
+        return job
     if job["kind"] == "validate":
         return dict(
             conn.execute(
@@ -464,5 +470,13 @@ def correct(
     """),
         {"v": version, **body.model_dump()},
     )
+    if user.role == "editor" and body.field != "byline":
+        conn.execute(
+            text("""
+          UPDATE semantic_jobs SET status='obsolete',lease_until=NULL
+          WHERE version_id=:v AND status<>'obsolete'
+        """),
+            {"v": version},
+        )
     record(conn, item, "correction_proposed" if user.role == "author" else "correction_applied")
     return {"id": change}

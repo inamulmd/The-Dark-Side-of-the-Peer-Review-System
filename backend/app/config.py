@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     db_port: int = 55432
     smtp_port: int = 11025
     session_hours: int = Field(default=12, ge=1, le=48)
+    nlp_batch_size: int = Field(default=4, ge=1, le=12)
+    nlp_max_chunks: int = Field(default=160, ge=1, le=512)
 
     @property
     def origin(self) -> str:

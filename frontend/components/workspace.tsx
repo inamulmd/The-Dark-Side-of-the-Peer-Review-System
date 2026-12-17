@@ -11,6 +11,8 @@ import {
   FileText,
   Route,
   LayoutDashboard,
+  BookOpenText,
+  ContactRound,
   Library,
   ListChecks,
   LogOut,
@@ -36,11 +38,14 @@ import Profile from "./profile";
 import Governance from "./governance";
 import { LibraryView, Routing } from "@/features/submissions/library";
 import Submission from "@/features/submissions/submission";
+import { Expertise, Directory } from "@/features/semantic/reviewers";
 
 const navigation = [
   ["dashboard", "Overview", LayoutDashboard],
   ["manuscripts", "Manuscripts", FileText],
   ["routing", "Editor routing", Route],
+  ["expertise", "My expertise", BookOpenText],
+  ["reviewers", "Reviewer directory", ContactRound],
   ["profile", "My profile", CircleUserRound],
   ["notifications", "Notifications", Bell],
   ["users", "User access", Users],
@@ -191,9 +196,13 @@ export default function Workspace({
   const { me, counts, domains } = data;
   const isAdmin = me.active_role === "admin";
   const items = navigation.filter(([key]) =>
-    key === "manuscripts"
-      ? ["author", "editor"].includes(me.active_role)
-      : isAdmin || !["users", "audit", "routing"].includes(key),
+    key === "expertise"
+      ? me.active_role === "reviewer"
+      : key === "reviewers"
+        ? me.active_role === "editor"
+        : key === "manuscripts"
+          ? ["author", "editor"].includes(me.active_role)
+          : isAdmin || !["users", "audit", "routing"].includes(key),
   );
   const label = items.find(([key]) => key === screen)?.[1];
   const metrics = [
@@ -352,6 +361,10 @@ export default function Workspace({
                   <LibraryView me={me} />
                 ))}
               {screen === "routing" && <Routing me={me} />}
+              {screen === "expertise" && (
+                <Expertise me={me} domains={domains} />
+              )}
+              {screen === "reviewers" && <Directory />}
               {screen === "profile" && (
                 <Profile
                   me={me}

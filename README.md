@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. New accounts start as authors. Authors can save drafts, upload versioned PDFs, submit and track papers. Administrators manage access, route submissions by ID and inspect audit history. Handling editors can screen a paper, extract text locally and check corrections against the original PDF. Reviewer matching and editorial decisions are planned.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can screen a paper, verify the extraction and search its passages with local CPU embeddings. Reviewers maintain expertise, publications and availability. Matching and editorial decisions remain planned.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -24,6 +24,7 @@ npm.cmd --version
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup.ps1
 docker compose up -d --wait db inbox
 uv sync --directory backend --locked
+uv run --directory backend --locked python -m app.ai.embeddings
 docker build -t peerlens-parser:phase4 -f backend/Dockerfile.pdf backend
 uv run --directory backend alembic upgrade head
 npm.cmd --prefix frontend ci
@@ -75,6 +76,15 @@ Sign in again and select **Administrator** from the workspace selector. In **Use
 
 The API worker requires a running Docker engine with Linux containers. Rebuild the parser after changes to the parser code or lockfile. If a job reports an unavailable parser, check `docker image inspect peerlens-parser:phase4` and run the build command above. Upload a rejected file again after fixing the cause. Editors can retry a failed extraction. An image-only PDF requires a searchable replacement, and this build has no OCR. For an unusable frozen original, withdraw and create a new draft. Formal revision rounds come later.
 
+### Try semantic search and reviewer profiles
+
+1. With an extracted manuscript open as its assigned editor, choose **Build search index**. Wait for the index status, then enter a phrase in **Search this version**. Compare the quoted text with the original page. Inspect the keywords and domain descriptions. The scores express similarity and carry no judgment about manuscript quality.
+2. Approve a change to the title, abstract or keywords. The old search index expires. Build it again to use the correction. Repeating an unchanged request through the API returns the current job.
+3. Grant a separate verified account the reviewer role. Sign in as that reviewer, select **My expertise**, save research interests, tags and domains, then add a publication with permission to use its abstract. Choose **Build search index** to encode saved material. A publication is self-reported and carries no automatic verification.
+4. Choose positive capacity and **List me in the editor directory** to share the profile. Switch to a separate editor account and open **Reviewer directory**. Search by a name or expertise tag. Turning availability off removes the profile from directory reads.
+
+The first provisioning command downloads about 91 MB of model files into the ignored `model-cache` folder. It uses `curl.exe` on Windows and verifies all four SHA-256 digests. If indexing reports an unavailable model, rerun `uv run --directory backend --locked python -m app.ai.embeddings`. After installation, the model loads from local files. Run `uv run --directory backend --locked python -m app.ai.embeddings.measure` in a fresh terminal to measure an isolated CPU run on four synthetic strings. See [the engineering log](EXPERIMENTS.md).
+
 ### Stop and restart
 
 Use Ctrl+C in each foreground terminal, then `docker compose stop db inbox`. Restart using the two terminal commands above. After new migrations, run `uv run --directory backend alembic upgrade head` before starting FastAPI. Never delete a database volume to solve a password mismatch. Restore the matching private environment file.
@@ -88,6 +98,8 @@ Use Ctrl+C in each foreground terminal, then `docker compose stop db inbox`. Res
 | `WEB_ORIGIN` | `http://127.0.0.1:3000` |
 | `DB_PORT` and `SMTP_PORT` | PostgreSQL on 55432, Mailpit SMTP on 11025, inbox on 18025 |
 | `SESSION_HOURS` | 12 hours with server-side revocation |
+| `NLP_BATCH_SIZE` | 4 passages per CPU batch, configurable from 1 to 12 |
+| `NLP_MAX_CHUNKS` | 160 passages per manuscript, configurable from 1 to 512. Results disclose truncation. |
 | `PEERLENS_TEST=1` | Selects `peerlens_test` on 55433, SMTP 11026, inbox 18026, API 8100 and web 3100 under Playwright |
 | Data | Named development database volume. Test PostgreSQL runs in temporary memory. Both inboxes are local. Redis is reserved for the future `jobs` profile. |
 
@@ -103,6 +115,7 @@ docker compose --profile test up -d --wait test-db test-inbox
 Push-Location backend
 try {
     $env:PEERLENS_TEST = "1"
+    uv run --locked python -m app.ai.embeddings
     uv run --locked alembic upgrade head
     uv run --locked ruff format --check app alembic tests
     uv run --locked ruff check app alembic tests

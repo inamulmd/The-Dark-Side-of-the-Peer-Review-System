@@ -1,0 +1,13 @@
+{
+  "id": "phase5-cpu-v1",
+  "scope": "synthetic engineering checks only",
+  "source": "Short in-repository test strings with no submission or researcher data",
+  "split": "engineering-only",
+  "independent_labels": 0,
+  "texts": [
+    "How does query planning affect the speed of relational database joins?",
+    "A computer vision model segments noisy images into regions.",
+    "Text classification and machine translation use tokenized sentences.",
+    "A wireless sensor measures changes in ambient light."
+  ]
+}

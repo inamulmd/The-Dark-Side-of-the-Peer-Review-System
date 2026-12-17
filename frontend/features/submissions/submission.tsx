@@ -26,6 +26,7 @@ import {
 } from "./types";
 import { DraftForm, MetadataView } from "./metadata";
 import { EvidenceView } from "./evidence";
+import { Analysis } from "@/features/semantic/analysis";
 
 const failures: Record<string, string> = {
   no_text:
@@ -178,6 +179,14 @@ export default function Submission({
             />
           ) : (
             <MetadataView data={p.metadata} domains={domains} />
+          )}
+          {data.result && !author && (
+            <Analysis
+              key={"analysis-" + p.revision}
+              paper={p}
+              extraction={data.result.id}
+              me={me}
+            />
           )}
           {data.result && (
             <EvidenceView

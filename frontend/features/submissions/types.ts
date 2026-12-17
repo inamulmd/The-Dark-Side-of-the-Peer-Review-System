@@ -49,6 +49,7 @@ export type Version = {
     | null;
 };
 export type Evidence = {
+  id: string;
   method: string;
   sha256: string;
   effective_metadata: Record<string, string>;

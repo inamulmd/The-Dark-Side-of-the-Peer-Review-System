@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**17 December 2026 · Phase 4 manuscript management passed local checks.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**17 December 2026 · Phase 5 local NLP and embeddings.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-The local application supports verified accounts, academic profiles, roles, audit history, protected manuscript drafts, PDF validation and storage, editor routing, screening, page-level extraction, metadata corrections and withdrawal. Reviewer matching, review rounds and AI assistance remain planned. There are no experimental results or public deployment.
+The application now supports verified accounts, versioned submissions, restricted PDF processing, local English semantic search, sourced keywords, suggested topics and reviewer-managed expertise. Editors can inspect the sources of a match inside a single manuscript. Cross-reviewer ranking, review rounds and editorial decisions remain planned. Engineering checks are recorded separately from research evaluation.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -44,7 +44,7 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 2 · System design | Draft ready | Validate pilot policies, local environment, model and library licenses and compatibility before locking versions. |
 | 3 · Foundation | Local checks passed | [GitHub Actions runs](https://github.com/inamulmd/The-Dark-Side-of-the-Peer-Review-System/actions/workflows/checks.yml) track remote checks. CPU encoder feasibility check deferred to the NLP phase. |
 | 4 · Manuscript management | Local checks passed | See the verification log below for the tested workflow and limitations. |
-| 5 · NLP and embeddings | Next | Build revisioned text chunks from approved sources, reviewer profiles and publications. Measure one isolated CPU retrieval and cache replay. |
+| 5 · NLP and embeddings | Local checks passed | Independent annotations and a rights-cleared research split remain pending. |
 | 6–7 · Recommendation and conflict | Pending | Baselines, inspectable scores, hard blocks and transactional reservations |
 | 8–10 · Review and editorial | Pending | Cited suggestions, human submissions, disagreement, revision, decision and explicit release |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
@@ -54,7 +54,7 @@ The primary test is whether the hybrid ranker can improve independently judged e
 
 1. Confirm qualified assessors and a rights-cleared pilot sample. The public expertise benchmark cannot establish complete per-paper recall. If recruitment fails, narrow the claim.
 2. Review proposed conflict windows, quorum, release and retention rules with the supervisor or venue. No institutional policy is assumed.
-3. Measure CPU encoder memory and generation quality with an authorized public text when adding model dependencies. Local PostgreSQL, pgvector, Docker and the web stack have passed foundation checks.
+3. Measure the full stack on permitted research material. A four-string engineering probe establishes CPU feasibility for short inputs only. Test long PDFs and publication indexing independently.
 4. The [GitHub repository](https://github.com/inamulmd/The-Dark-Side-of-the-Peer-Review-System) uses `main` for the project source. Keep Mailpit, credentials and all development services local.
 
 ## Verification log
@@ -83,6 +83,13 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Web.** `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (two tests) and `npm.cmd run build` passed. Inspected desktop draft, phone draft and extraction screenshots. A single-page running header initially displaced the inferred title. The parser now flags an isolated margin line, retains it in the source and checks the next line for the title.
 - **Scope.** Draft uploads have a history and the first submitted version is frozen. A later phase adds decision-driven revision rounds. The current processor uses text embedded in the PDF. It cannot recover image-only text or guarantee reading order. Editor eligibility checks account identity and declared emails. Full conflict analysis, anonymization, antivirus, retention policy and deployment hardening remain open.
 - **Browser and preview.** All three Playwright tests passed with `npm.cmd run test:e2e`. The manuscript test uses separate author, administrator and editor sessions. It covers draft persistence, upload, 360px layout, submission, routing, screening, extraction, an author correction approved by the editor and a denied editor read after withdrawal. Stopped the temporary services and confirmed the development web and Mailpit pages returned HTTP 200. The same-origin API reported ready.
-- **Next task.** Implement Phase 5 preprocessing, preserve page and section provenance, and record CPU encoder feasibility before ranking. Keep synthetic checks separate from research samples.
+### Phase 5 · Local NLP and embeddings
+
+- **Implementation.** Migration `0004_semantic_index` adds opt-in profiles, tags, self-reported publications, model contracts, scoped jobs and 384-dimensional pgvector rows. See `backend/app/ai/{preprocessing,classification,embeddings}`, `backend/app/services/reviewers`, `backend/app/services/semantic.py`, `backend/app/workers/semantic.py`, `backend/app/semantic.py` and `frontend/features/semantic`.
+- **Evidence.** The editor can index an extracted version, inspect local TF-IDF keywords, review prototype-based domain suggestions and search exact passages. Approved changes to title, abstract or keywords retire the index. Reviewers choose directory visibility and capacity. A profile and its publications have separate private embeddings. The directory does not rank reviewers.
+- **Backend verification.** Ran Alembic upgrade, downgrade and upgrade in disposable PostgreSQL. Applied the forward migration in development. Ruff, strict mypy and 12 pytest tests passed. Tests cover Unicode offsets, hard token limits, missing input, DOI and title duplicates, consent to list, replay, incompatible model revisions, two isolated version indexes, correction invalidation and rerouting.
+- **Performance and limitations.** The [CPU measurement](EXPERIMENTS.md) used four synthetic strings. The [annotation register](research/datasets/manifests/README.md) records zero independent research labels. Scores and thresholds are provisional. Self-reported works require verification before ranking. Real labels, split freezing, full workload tests and external deployment are pending.
+- **Web verification.** TypeScript, ESLint, three Vitest tests, three Playwright tests and the Next.js production build passed. The browser suite checked search against an original passage, corrections, a reviewer profile, publication indexing, opt-in directory visibility and a 360px viewport. A transient proxy disconnect prompted a single retry for interrupted reads. A unit test guards against replaying writes. The editor test also checks for duplicate React keys. The preview returned ready through the web proxy, and a signed-out profile request returned 401.
+- **Next task.** Phase 6 compares keyword, TF-IDF, semantic and hybrid reviewer recommendations. Prepare a common eligible pool and independently judged sample before reporting evaluation results.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

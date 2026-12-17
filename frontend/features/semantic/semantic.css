@@ -1,0 +1,68 @@
+.model-note {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 13px 15px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+}
+.model-note details[open] p {
+  margin-top: 10px;
+}
+.model-note code {
+  overflow-wrap: anywhere;
+}
+.query-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.submissions .query-line input[type="search"] {
+  flex: 1 1 220px;
+  margin: 0;
+  max-width: 100%;
+}
+.submissions .query-line button {
+  min-height: 43px;
+}
+.topic-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.submissions blockquote {
+  border-left: 3px solid var(--line);
+  padding-left: 14px;
+  margin: 10px 0;
+  line-height: 1.7;
+}
+.phrase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.phrase-list a {
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--tint);
+}
+.submissions fieldset[disabled] {
+  opacity: 0.72;
+}
+.submissions .source-section h3 {
+  margin-bottom: 7px;
+}
+.submissions .source-section a svg {
+  display: inline;
+}
+.submissions article details {
+  margin-top: 8px;
+}
+.submissions .paper-stack > .model-note {
+  margin: 0;
+}

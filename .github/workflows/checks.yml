@@ -35,6 +35,7 @@ jobs:
         working-directory: backend
         run: |
           uv sync --locked
+          uv run --locked python -m app.ai.embeddings
           uv run ruff format --check app alembic tests
           uv run ruff check app alembic tests
           uv run mypy app

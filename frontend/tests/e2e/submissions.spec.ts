@@ -6,6 +6,7 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   page,
   browser,
 }, info) => {
+  test.setTimeout(300000);
   const backend = resolve("../backend");
   const python = resolve(
     backend,
@@ -52,13 +53,11 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     page.getByRole("heading", { name: "Synthetic extraction fixture" }),
   ).toBeVisible();
   await page.reload();
-  await page
-    .getByLabel("Choose PDF")
-    .setInputFiles({
-      name: "example.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(actors.pdf, "base64"),
-    });
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "example.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(actors.pdf, "base64"),
+  });
   await page.getByRole("button", { name: "Upload PDF" }).click();
   await expect(page.getByText("PDF validated", { exact: false })).toBeVisible({
     timeout: 75000,
@@ -88,6 +87,11 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await expect(row.getByRole("button", { name: "Reassign" })).toBeVisible();
   await admin.close();
   const editor = await browser.newPage();
+  const keyWarnings: string[] = [];
+  editor.on("console", (entry) => {
+    if (entry.text().includes("two children with the same key"))
+      keyWarnings.push(entry.text());
+  });
   await login(editor, "editor");
   await editor.getByRole("link", { name: "Open assigned manuscripts" }).click();
   await editor.getByText("Synthetic extraction fixture").click();
@@ -98,6 +102,15 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     editor.getByRole("heading", { name: "Extracted text" }),
   ).toBeVisible({ timeout: 75000 });
   await expect(editor.getByText("1. Methods", { exact: true })).toBeVisible();
+  await editor.getByRole("button", { name: "Build search index" }).click();
+  await expect(
+    editor.getByText("Indexed locally", { exact: false }),
+  ).toBeVisible({ timeout: 65000 });
+  await editor.getByLabel("Search this version").fill("ruled table");
+  await editor.getByRole("button", { name: "Search passages" }).click();
+  await expect(
+    editor.getByRole("link", { name: "Methodology · Page 1" }),
+  ).toBeVisible();
   await editor.screenshot({
     path: info.outputPath("extraction.png"),
     fullPage: true,
@@ -123,5 +136,41 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await expect(editor.getByRole("main").getByRole("alert")).toContainText(
     "Manuscript not found",
   );
+  const reviewer = await browser.newPage();
+  await login(reviewer, "reviewer");
+  await reviewer.getByRole("link", { name: "My expertise" }).click();
+  await reviewer
+    .getByLabel("Research interests")
+    .fill("Multilingual document retrieval");
+  await reviewer.getByLabel("Expertise tags").fill("Search, ranking");
+  await reviewer.getByRole("button", { name: "Save expertise" }).click();
+  await expect(reviewer.getByText("Expertise saved")).toBeVisible();
+  await reviewer
+    .getByLabel("Publication title")
+    .fill("Synthetic browser exercise");
+  await reviewer.getByLabel("Publication source").fill("Synthetic fixture");
+  await reviewer.getByRole("button", { name: "Add publication" }).click();
+  await expect(reviewer.getByText("Synthetic browser exercise")).toBeVisible();
+  await reviewer.getByLabel("List me in the editor directory").check();
+  await reviewer.getByRole("button", { name: "Save availability" }).click();
+  await expect(reviewer.getByText("Listed for editors")).toBeVisible();
+  await reviewer.getByRole("button", { name: "Build search index" }).click();
+  await expect(
+    reviewer.getByText("Indexed locally", { exact: false }),
+  ).toBeVisible({ timeout: 65000 });
+  await reviewer.screenshot({
+    path: info.outputPath("reviewer.png"),
+    fullPage: true,
+  });
+  await reviewer.setViewportSize({ width: 360, height: 760 });
+  expect(
+    await reviewer.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await editor.getByRole("link", { name: "Reviewer directory" }).click();
+  await expect(
+    editor.getByText("Multilingual document retrieval").first(),
+  ).toBeVisible();
+  await reviewer.close();
+  expect(keyWarnings).toEqual([]);
   await editor.close();
 });

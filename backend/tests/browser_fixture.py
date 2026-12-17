@@ -1,4 +1,4 @@
-"""Create three synthetic browser actors and a PDF in the disposable test environment."""
+"""Create synthetic browser accounts and a PDF in the disposable test environment."""
 
 import base64
 import json
@@ -19,7 +19,7 @@ def seed():
     password = secrets.token_hex(20)
     result = {"password": password, "pdf": base64.b64encode(fixture_pdf()).decode()}
     with create_engine(settings().url(migration=True)).begin() as conn:
-        for role in ("author", "admin", "editor"):
+        for role in ("author", "admin", "editor", "reviewer"):
             email = f"browser-{uuid4().hex}@example.org"
             result[role] = email
             user = conn.scalar(

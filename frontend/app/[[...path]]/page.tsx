@@ -20,6 +20,8 @@ export default async function Page({
       "audit",
       "manuscripts",
       "routing",
+      "expertise",
+      "reviewers",
     ].includes(screen)
   )
     return <Workspace key={screen} screen={screen} />;
