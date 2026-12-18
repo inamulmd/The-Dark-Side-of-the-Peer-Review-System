@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can read submitted reviews. Decisions and author release are pending.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can compare valid reviews, check reporting, request revisions and inspect changes. Final decisions and release remain pending.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -74,7 +74,25 @@ Sign in again and select **Administrator** from the workspace selector. In **Use
 5. As the assigned editor, open **Manuscripts**, choose the paper, check eligibility and start screening. Confirm that the format and permission to process have been checked. Select **Extract text**. Inspect the page, line coordinates, detected tables and warnings against the original.
 6. Authors can propose corrections to extracted metadata. Editors can verify and apply them. The original extraction remains available. Withdrawal cancels pending work, removes editor access and keeps the author's history.
 
-The API worker requires a running Docker engine with Linux containers. Rebuild the parser after changes to the parser code or lockfile. If a job reports an unavailable parser, check `docker image inspect peerlens-parser:phase4` and run the build command above. Upload a rejected file again after fixing the cause. Editors can retry a failed extraction. An image-only PDF requires a searchable replacement, and this build has no OCR. For an unusable frozen original, withdraw and create a new draft. Formal revision rounds come later.
+The API worker requires a running Docker engine with Linux containers. Rebuild the parser after changes to the parser code or lockfile. If a job reports an unavailable parser, check `docker image inspect peerlens-parser:phase4` and run the build command above. Upload a rejected file again after fixing the cause. Editors can retry a failed extraction. An image-only PDF requires a searchable replacement, and this build has no OCR. For an unusable frozen original, withdraw and create a new draft.
+
+### Phase 9 · Review and revise
+
+For an existing checkout, stop the app servers, keep Docker running and use PowerShell from the repository root. Then restart both servers with the commands above.
+
+```powershell
+uv sync --directory backend --locked
+uv run --directory backend --locked alembic upgrade head
+```
+
+1. **Editor** · Open an extracted paper. Under **Editorial analysis**, choose **Reporting checklist**. Set the study profile first. For a paper describing a future experiment, try **Conceptual proposal**. Open a row to inspect a source page or record a correction. The score estimates reporting completeness only.
+2. **Reviewer** · Accept an eligible single-blind invitation and open the review workspace. With the local model installed, choose **Three-role review** and **Generate suggestion**. Inspect the run details and verify the quote before deciding whether to use the feedback. Manual reviews still work offline.
+3. **Editor** · Open **Review differences** after two independent reviews. Expand the summaries and compare criterion gaps. Recording a preference for another opinion does not send an invitation. Follow the link to check conflicts and invite someone eligible.
+4. **Editor** · After at least one valid submission and no open invitations, use **Request revision**. Write a message suitable for the author. Only this note is shared.
+5. **Author** · Reopen the paper. Respond to the editor and choose **Create revised draft**. Keep the author emails unchanged, upload the revised PDF and submit again. The editor cannot access the new draft until submission.
+6. **Editor** · Screen and extract the submitted revision. Select **Compare versions**, inspect the letter, text changes and matched passages, then record a judgment with a reason. The version selector opens older reports read-only. Every new round needs its own index and assignments.
+
+An empty comparison needs a second extracted version. A withheld suggestion needs manual review. Restart the API after migrating if new endpoints are unavailable. For synthetic verification use the test setup below, including `uv run --locked pytest -q -s tests/test_analysis.py` inside the test backend and `npm.cmd run test:e2e` in the frontend with the test API stopped.
 
 ### Try semantic search and reviewer profiles
 

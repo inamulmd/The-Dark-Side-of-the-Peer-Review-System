@@ -80,7 +80,7 @@ def generate(category: str, focus: str, passages: list[str]) -> dict[str, Any]:
             [sys.executable, "-I", str(Path(__file__).with_name("local.py"))],
             input=json.dumps(payload).encode(),
             capture_output=True,
-            timeout=115,
+            timeout=65 if category == "_verify" else 115,
             check=True,
             env={
                 k: v

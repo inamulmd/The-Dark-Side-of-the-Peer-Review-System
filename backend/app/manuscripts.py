@@ -171,6 +171,10 @@ def edit(
     if not body.model_fields_set:
         raise HTTPException(422, "Supply at least one field.")
     merged = Metadata.model_validate({**item["metadata"], **body.model_dump(exclude_unset=True)})
+    if item["number"] > 1 and sorted(a.email.lower() for a in merged.authors) != sorted(
+        a["email"].lower() for a in item["metadata"]["authors"]
+    ):
+        raise HTTPException(409, "Author email changes require a new conflict and routing check.")
     conn.execute(
         text("UPDATE versions SET metadata=CAST(:data AS jsonb) WHERE id=:v"),
         {"data": validate(conn, merged), "v": item["version_id"]},
@@ -262,6 +266,9 @@ def versions(key: UUID, user: Actor, conn: DB) -> Data:
     rows = conn.execute(
         text("""
         SELECT v.id,v.number,v.metadata->>'title' AS title,v.submitted_at,
+          (SELECT note FROM revision_requests WHERE version_id=v.id) AS request,
+          (SELECT letter FROM revision_responses WHERE version_id=v.id) AS letter,
+          EXISTS(SELECT FROM extractions WHERE version_id=v.id) AS extracted,
           (SELECT jsonb_agg(jsonb_build_object('id',d.id,'sha256',d.sha256,'pages',d.pages,
            'number',d.upload_number,'created_at',d.created_at) ORDER BY d.upload_number DESC)
            FROM documents d WHERE d.version_id=v.id AND (acting_role()='author' OR

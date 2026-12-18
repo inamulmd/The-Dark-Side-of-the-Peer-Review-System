@@ -1,0 +1,112 @@
+.analysis-desk {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+.analysis-desk .secondary[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.analysis-desk .secondary.row {
+  font-size: 13px;
+  padding: 10px 13px;
+}
+.analysis-desk p,
+.analysis-desk blockquote {
+  white-space: pre-wrap;
+}
+.desk-metric,
+.desk-decision {
+  background: var(--tint);
+  padding: 16px;
+  border-radius: 10px;
+}
+.desk-metric {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.desk-metric > strong {
+  font-size: 29px;
+  color: var(--accent);
+  letter-spacing: -1px;
+}
+.desk-metric > div {
+  flex: 1 1 230px;
+}
+.desk-metric p {
+  margin: 4px 0 0;
+}
+.desk-row {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.desk-status {
+  display: inline-block;
+  margin-left: 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--base);
+  padding: 4px 8px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.desk-status[data-value="Present"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.desk-status[data-value="Missing"],
+.gap-flag {
+  color: var(--danger);
+  font-weight: 650;
+}
+.desk-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.analysis-desk blockquote {
+  padding: 14px;
+  background: var(--base);
+  border-left: 3px solid var(--accent);
+  line-height: 1.6;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+.analysis-desk blockquote div {
+  font:
+    16px/1.55 "Source Serif 4",
+    serif;
+  margin-top: 6px;
+}
+.desk-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.desk-table table {
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.desk-table caption,
+.desk-table th:first-child {
+  text-align: left;
+}
+.desk-table caption {
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+.desk-table :is(td, th) {
+  padding: 8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.desk-table td span {
+  display: block;
+  border-radius: 4px;
+  font-weight: 650;
+  padding: 6px 10px;
+  min-width: 36px;
+}

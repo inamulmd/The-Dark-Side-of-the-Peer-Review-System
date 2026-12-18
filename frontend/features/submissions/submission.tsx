@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalysisDesk, Rounds } from "@/features/analysis/desk";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -154,7 +155,9 @@ export default function Submission({
       </Link>
       <div className="intro">
         <div className="row">
-          <span className="stage">{p.state}</span>
+          <span className="stage">
+            {p.state === "RevisionRequested" ? "Revision requested" : p.state}
+          </span>
           <p>
             Version {p.number} ·{" "}
             {p.submitted_at
@@ -165,6 +168,26 @@ export default function Submission({
         <h1>{p.metadata.title || "Untitled manuscript"}</h1>
       </div>
       {warning}
+      {!author && p.state === "Extracted" && (
+        <AnalysisDesk
+          key={"desk-" + p.revision}
+          paper={p}
+          versions={data.versions}
+          me={me}
+          busy={busy}
+          mutate={mutate}
+        />
+      )}
+      {(p.number > 1 || p.state === "RevisionRequested") && (
+        <Rounds
+          key={"rounds-" + p.revision}
+          paper={p}
+          versions={data.versions}
+          author={author}
+          busy={locked || dirty}
+          mutate={mutate}
+        />
+      )}
       <div className="submission-layout">
         <div className="paper-stack">
           {draft ? (
@@ -382,7 +405,7 @@ export default function Submission({
               </form>
             )}
           </section>
-          {author && p.document_id && (
+          {author && data.versions.some((v) => v.uploads?.length) && (
             <details className="panel">
               <summary>Validated uploads</summary>
               {data.versions.map((v) =>
@@ -394,7 +417,9 @@ export default function Submission({
                       rel="noreferrer"
                     >
                       Version {v.number} · Upload {u.number}{" "}
-                      {u.number === p.upload_number ? "(selected)" : ""}
+                      {v.id === p.version_id && u.number === p.upload_number
+                        ? "(selected)"
+                        : ""}
                     </a>
                     <p>
                       {u.pages} {u.pages === 1 ? "page" : "pages"} ·{" "}

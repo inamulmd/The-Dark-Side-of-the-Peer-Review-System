@@ -139,6 +139,7 @@ function Workspace({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [topic, setTopic] = useState("design");
+  const [workflow, setWorkflow] = useState(initial.job?.workflow ?? "single");
   const [citations, setCitations] = useState<Record<string, Passage>>(
     initial.sources ?? {},
   );
@@ -239,7 +240,7 @@ function Workspace({
       const job = await api<Job>(
         "/ai/manuscripts/" + item.paper + "/generate-review",
         "POST",
-        { assignment_id: item.assignment_id, categories: [topic] },
+        { assignment_id: item.assignment_id, categories: [topic], workflow },
         me,
       );
       setItem((old) => ({ ...old, job }));
@@ -493,6 +494,26 @@ function Workspace({
                   </select>
                 </label>
                 <p>{item.rubric[topic]}</p>
+                <label>
+                  Review method
+                  <select
+                    value={workflow}
+                    disabled={waiting}
+                    onChange={(e) =>
+                      setWorkflow(e.target.value === "team" ? "team" : "single")
+                    }
+                  >
+                    <option value="single">Single reviewer model</option>
+                    <option value="team">Three-role review</option>
+                  </select>
+                </label>
+                {workflow === "team" && (
+                  <p>
+                    Passage selection, topic review and a separate evidence
+                    check use local resources. The same model reviews and checks
+                    the claim. Verify it yourself before including it.
+                  </p>
+                )}
                 <button
                   className="secondary"
                   disabled={waiting}
@@ -508,6 +529,25 @@ function Workspace({
               </p>
             )}
             <p role="status">{assistance(item.job)}</p>
+            {item.job?.steps?.length ? (
+              <details>
+                <summary>
+                  Last run · {item.job.tokens} tokens · $0 API cost
+                </summary>
+                {item.job.steps.map((step) => (
+                  <p key={step.role}>
+                    {step.role} ·{" "}
+                    {step.count !== undefined
+                      ? step.count + " passages"
+                      : step.tokens +
+                        " tokens in " +
+                        ((step.ms ?? 0) / 1000).toFixed(1) +
+                        "s"}{" "}
+                    {step.verdict}
+                  </p>
+                ))}
+              </details>
+            ) : null}
             {item.suggestions.map((s) => (
               <Choice key={s.id} item={s} decide={decide} />
             ))}

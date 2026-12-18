@@ -2,6 +2,21 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 9 controlled checks · 18 December 2026
+
+Run [the synthetic analysis tests](backend/tests/test_analysis.py) against the disposable database with the [local setup](README.md). Use separate submissions for the single and team conditions because the assistant rejects overlapping suggestions within one assignment. The tests require no external inference or mail delivery.
+
+| Check | Engineering observation |
+|---|---|
+| Single versus team | On the synthetic design fixture, the Phase 8 PDF trial used 296 tokens and 16,693 ms. The first three-role trial selected two passages. Its topic call used 296 tokens and 14,173 ms. The fresh verification process used 211 tokens and 8,811 ms. The total was 507 tokens and 22,984 ms, with no provider fee. Both runs used the same model family and local CPU. These single observations exclude queueing, hashing and retrieval. Budgets and load differ, so they cannot establish a quality or speed advantage. |
+| Final rerun | With section preference enabled, the design prompt selected methodology and abstract passages. The topic and verifier calls used 296 and 211 tokens, taking 22,106 and 10,481 ms respectively. The difference from the first trial illustrates the need for repeated measurements. |
+| Feedback safety | The live verifier marked the observation supported and left a pending suggestion. Controlled invalid, uncertain and contradictory verifier responses were withheld. A shared model can repeat its own errors. Reviewers still check both the claim and advice. |
+| Reporting | A declared Python version and seed matched. A future accuracy measurement earned no credit. Hardware mentioned only in references was excluded. A fully inapplicable profile returned no percentage. |
+| Review differences | Two independent reviewers gave methodology 1 and 5 with identical summaries. The four-point gap was flagged despite near-unit cosine. After a late conflict one review remained and the earlier panel judgment no longer applied. Identical and reversed rankings gave W of 1 and 0. Constant ratings yielded no W. |
+| Revisions | A revised PDF retained the original. Private draft access was denied, and an author could not read an editor-only comparison. In the browser a suggested unaddressed concern was recorded as partially addressed by the editor. Changes beyond the semantic budget remain eligible for text alignment. |
+
+**Future human judgments.** Two independent readers should choose the applicable study profile, label each reporting item with a page or an explicit uncertainty reason and assess each concern against both versions and the response letter. Separately, editors should mark whether they would seek another review before seeing the score gap. Preserve initial labels and adjudicate disagreements. Freeze study families, model budgets and holdouts before evaluating per-status agreement, supported feedback, abstention and escalation. These software checks provide no independent labels.
+
 ### Phase 8 controlled checks · 18 December 2026
 
 Use the isolated [verification setup](README.md) with the CPU encoder. Install the optional Windows model before running `uv run --directory backend --locked pytest -q -s tests/test_reviews.py tests/test_review_guards.py`. These are synthetic engineering checks. The generation test skips on machines without the runtime or weights. No confidential PDF was used.

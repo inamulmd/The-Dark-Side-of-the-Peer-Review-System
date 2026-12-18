@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**18 December 2026 · Phase 8 reviewer workspace and evidence-grounded suggestions.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**18 December 2026 · Phase 9 review analysis and manuscript revisions.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-Reviewers can search the assigned PDF, check cited suggestions, add independent notes, score seven criteria and submit an attested review. Editors can inspect submitted feedback and see late conflicts. The optional CPU assistant runs locally. [Synthetic checks](EXPERIMENTS.md) include an example where the quote was correct but the suggested improvement was weak. Editorial decisions and author release remain pending.
+Reviewers can choose a single local model call or a three-role workflow with a separate evidence check. Editors can inspect reporting, compare valid reviews, request revisions and assess changes. Authors can reply and submit a new PDF while preserving the original. [Synthetic checks](EXPERIMENTS.md) cover a late conflict and a revised submission. Final editorial decisions and their release remain pending.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -48,7 +48,8 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 6 · Hybrid recommendation | Local ranking checks passed | Independent research judgments and a rights-cleared split are still needed to evaluate relevance. |
 | 7 · Conflict and similarity | Local workflow implemented | Independent judgments, permissioned research corpus, institutional policy review and anonymous derivatives are still needed. |
 | 8 · Review assistant | Local workflow implemented | Independent evidence support checks, broader retrieval evaluation and testing beyond the Windows CPU trial are pending. |
-| 9–10 · Advanced AI and editorial | Pending | Disagreement, reproducibility, revision, decision and explicit release |
+| 9 · Advanced AI | Local workflow implemented | Independent reporting and concern labels, threshold calibration and a controlled single versus team study remain pending. |
+| 10 · Editorial | Pending | Double-blind review, decisions, explicit release, notifications and analytics |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
 | 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
 
@@ -127,5 +128,16 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **PDF follow-up.** Rebuilt the isolated parser after correcting the title and section labels on a sample PDF. Added a synthetic regression for a banner above a multiline title and separate proposed framework and evaluation sections. All 12 manuscript and review tests passed. Three searches found the intended passages within the top two results. One AI suggestion had a verified citation. The metrics response was withheld, and a replay failed format validation.
 - **Suggested commit** `Let reviewers check cited feedback and submit their own reviews`.
 - **Next task.** Phase 9 adds advanced AI features. Start by defining human judgments for reproducibility and reviewer disagreement before comparing multi-agent analysis with this single-model baseline.
+
+### Phase 9 · Advanced AI and revision rounds
+
+- **Objective.** Help reviewers verify feedback and help editors decide which concerns need follow-up. No automated score, suggestion or similarity result can issue a decision.
+- **Implementation.** Added LangGraph to the uv lockfile, the local selector, topic reviewer and verifier in `backend/app/ai/agents`, and job handling in `workers/review.py`. The analysis routes in `backend/app/analysis.py` use `ai/reporting.py`, `ai/disagreement.py` and `ai/revisions.py`. Migration `0008_analysis` adds revision requests, letters and private editor judgments. The manuscript and reviewer pages integrate `frontend/features/analysis` and the workflow picker.
+- **Acceptance.** The assigned editor sees a checklist for extracted versions. Reviews from the same person count once. Late conflicts remove invalidated feedback. A revision requires a letter and a newly validated document. The prior PDF remains readable. A suggested status never closes a concern. Browser and API tests use independent synthetic identities and PDFs.
+- **Verification.** Upgraded the disposable database to `0008_analysis`, downgraded one revision and upgraded again. Ran the [README checks](README.md), including `uv run --locked pytest -q -rs -s tests/test_analysis.py`. The initial full backend run passed 31 tests. Additional regression cases cover long revisions and verifier abstention. Fixed a passage index lookup exposed by the long-document test and the first revision browser run. All four Chromium workflows then passed. Added a duplicate-key assertion after inspecting the browser logs.
+- **Limitations.** English reporting cues, short opposing phrases and semantic matches require inspection. The three roles share one local generator and the first role uses deterministic selection. The seven-role extension and the research comparison remain future work. [Experiment notes](EXPERIMENTS.md) distinguish smoke tests from evidence of quality.
+- **Final checks.** All five Phase 9 backend tests passed with the local Qwen model installed. Ruff, mypy, TypeScript, ESLint, three frontend unit tests and the production build passed. The final Chromium revision run passed with the duplicate-key check enabled. Development uses `0008_analysis`. The local proxy reported ready, login returned 200 and signed-out report access returned 401.
+- **Suggested commit** `Help editors compare reviews and track changes across manuscript revisions`.
+- **Next task.** Phase 10 completes the editorial process, starting with anonymous copies, eligibility checks and separate decision and release actions.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

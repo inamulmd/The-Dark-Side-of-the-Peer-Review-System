@@ -1,4 +1,10 @@
-import { test, expect, type Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Page,
+  type Browser,
+  type TestInfo,
+} from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -7,7 +13,21 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   page,
   browser,
 }, info) => {
-  test.setTimeout(300000);
+  await reviewRound(page, browser, info, false);
+});
+test("editor checks reporting and compares a revision with its original", async ({
+  page,
+  browser,
+}, info) => {
+  await reviewRound(page, browser, info, true);
+});
+async function reviewRound(
+  page: Page,
+  browser: Browser,
+  info: TestInfo,
+  revise: boolean,
+) {
+  test.setTimeout(420000);
   const backend = resolve("../backend");
   const python = resolve(
     backend,
@@ -104,6 +124,30 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     editor.getByRole("heading", { name: "Extracted text" }),
   ).toBeVisible({ timeout: 75000 });
   await expect(editor.getByText("1. Methods", { exact: true })).toBeVisible();
+  const desk = editor.getByRole("region", { name: "Editorial analysis" });
+  if (revise) {
+    await desk.getByText("Reporting checklist").click();
+    await expect(desk.getByText("Reporting completeness")).toBeVisible();
+    await desk.getByLabel("Study profile").selectOption("conceptual");
+    await expect(desk.getByText(/of 1 applicable point/)).toBeVisible();
+    const hardware = desk
+      .locator("details.desk-row")
+      .filter({ hasText: "Hardware" });
+    await hardware.getByText("Hardware", { exact: true }).click();
+    await hardware.getByText("Record assessment").click();
+    await hardware
+      .getByLabel("Reason for this assessment")
+      .fill("No hardware experiment in this example.");
+    await hardware.getByText("Save assessment").click();
+    await expect(hardware.getByText("Editor · Not Applicable")).toBeAttached();
+    await editor.setViewportSize({ width: 360, height: 760 });
+    expect(
+      await editor.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
+    await desk.screenshot({ path: info.outputPath("reporting-mobile.png") });
+    await editor.setViewportSize({ width: 1440, height: 900 });
+    await desk.getByText("Reporting checklist").click();
+  }
   await editor.getByRole("button", { name: "Build search index" }).click();
   await expect(
     editor.getByText("Indexed locally", { exact: false }),
@@ -362,6 +406,58 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await expect(
     checks.getByText("Please clarify the table labels."),
   ).toBeVisible();
+  if (revise) {
+    await desk.getByText("Review differences").click();
+    await expect(desk.getByText(/1 valid review submitted/)).toBeVisible();
+    await desk.getByText("Request revision").click();
+    await desk
+      .getByLabel("Revision request for author")
+      .fill("Please expand the table notes.");
+    await desk.getByText("Send revision request").click();
+    await expect(
+      editor.getByText("Revision requested", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await page
+      .getByLabel("Response to the editor")
+      .fill("We added a second page with more information.");
+    await page.getByText("Create revised draft").click();
+    await page.getByLabel("Choose PDF").setInputFiles({
+      name: "revision.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(actors.revision, "base64"),
+    });
+    await page.getByRole("button", { name: "Upload PDF" }).click();
+    await expect(page.getByText("PDF validated", { exact: false })).toBeVisible(
+      { timeout: 75000 },
+    );
+    await page.getByRole("button", { name: "Submit manuscript" }).click();
+    await page.getByText("Confirm submission").click();
+    await expect(
+      page.getByText("Your submission is locked", { exact: false }),
+    ).toBeVisible();
+    await editor.reload();
+    await editor.getByText("Start screening").click();
+    await editor.getByRole("checkbox").check();
+    await editor.getByRole("button", { name: "Extract text" }).click();
+    await desk.getByText("Compare versions").click({ timeout: 75000 });
+    await expect(desk.getByText("Reviewer concerns · 1")).toBeVisible();
+    await desk.getByText("View text differences").click();
+    await desk.getByText("Record assessment").click();
+    await desk
+      .getByLabel("Editor assessment")
+      .selectOption("Partially Addressed");
+    await desk
+      .getByLabel("Reason for this assessment")
+      .fill("New page checked. Labels still need detail.");
+    await desk.getByText("Save assessment").click();
+    await expect(desk.getByText("Editor · Partially Addressed")).toBeVisible();
+    await desk.screenshot({ path: info.outputPath("version-comparison.png") });
+    expect(keyWarnings).toEqual([]);
+    await reviewer.close();
+    await editorSession.close();
+    return;
+  }
   await reviewer.getByText("View submitted review").click();
   await reviewer.getByText("Declare a conflict").click();
   await reviewer
@@ -412,4 +508,4 @@ test("author submits, administrator routes and editor checks a PDF", async ({
   await reviewer.close();
   expect(keyWarnings).toEqual([]);
   await editorSession.close();
-});
+}

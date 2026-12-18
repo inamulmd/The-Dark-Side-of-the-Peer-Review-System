@@ -11,7 +11,17 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, manuscripts, matching, reviews, screening, semantic, similarity, workspace
+from app import (
+    analysis,
+    auth,
+    manuscripts,
+    matching,
+    reviews,
+    screening,
+    semantic,
+    similarity,
+    workspace,
+)
 from app.config import settings
 from app.security import DB
 from app.workers.pdf import lifespan
@@ -26,6 +36,7 @@ app.include_router(matching.router, prefix="/api/v1")
 app.include_router(screening.router, prefix="/api/v1")
 app.include_router(similarity.router, prefix="/api/v1")
 app.include_router(reviews.router, prefix="/api/v1")
+app.include_router(analysis.router, prefix="/api/v1")
 
 
 def error(

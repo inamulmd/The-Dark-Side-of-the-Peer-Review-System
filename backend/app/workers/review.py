@@ -17,8 +17,9 @@ from app.db import audit, bind_actor, transaction
 from app.integrations import providers
 
 
-def fingerprint(data: Data) -> str:
-    return digest([rag.fingerprint(data), providers.FINGERPRINT, rag.RUBRIC, "fusion-60-v1"])
+def fingerprint(data: Data, workflow: str = "single") -> str:
+    base = digest([rag.fingerprint(data), providers.FINGERPRINT, rag.RUBRIC, "fusion-60-v1"])
+    return digest([base, "team-v2"]) if workflow == "team" else base
 
 
 def lock(conn: Connection, assignment: UUID) -> Data:
@@ -29,7 +30,7 @@ def lock(conn: Connection, assignment: UUID) -> Data:
 def authorized(conn: Connection, job: Data) -> Data:
     bind_actor(conn, job["requested_by"], "reviewer")
     data = lock(conn, job["assignment_id"])
-    if job["fingerprint"] != fingerprint(data) or not conn.scalar(
+    if job["fingerprint"] != fingerprint(data, job["workflow"]) or not conn.scalar(
         text("SELECT 1 FROM review_jobs WHERE id=:id AND status='running' FOR UPDATE"), job
     ):
         raise HTTPException(404, "Source changed.")
@@ -55,9 +56,21 @@ def process(job: Data, trace: Data) -> str | None:
         for r in rows
         if not INSTRUCTION.search(r["quote"]) and (r["keyword"] > 0 or r["cosine"] >= 0.18)
     ]
-    if not allowed:
-        return "insufficient_evidence"
-    result = providers.generate(category, focus, [r["quote"] for r in allowed])
+    trace.update(workflow=job["workflow"], api_cost_usd=0)
+    if job["workflow"] == "team":
+        from app.ai.agents import run
+
+        def recheck() -> None:
+            with transaction() as db:
+                authorized(db, job)
+
+        result, error = run(category, allowed, data, trace, recheck)
+        if error:
+            return error
+    else:
+        if not allowed:
+            return "insufficient_evidence"
+        result = providers.generate(category, focus, [r["quote"] for r in allowed])
     used = result["used"]
     trace.update(
         model_ms=result["ms"],

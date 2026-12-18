@@ -7,6 +7,7 @@ import "@/features/semantic/semantic.css";
 import "@/features/matching/matching.css";
 import "@/features/screening/screening.css";
 import "@/features/review/review.css";
+import "@/features/analysis/analysis.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

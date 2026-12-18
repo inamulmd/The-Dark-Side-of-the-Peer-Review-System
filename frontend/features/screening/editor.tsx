@@ -491,6 +491,7 @@ export function Screening({
   const person = data?.items.find((p) => p.id === selected) ?? data?.items[0];
   return (
     <section
+      id="invite-reviewer"
       className="paper-stack screening"
       aria-label="Conflict checks and invitations"
     >

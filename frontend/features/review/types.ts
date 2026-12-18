@@ -37,6 +37,15 @@ export type Draft = {
   scores: Record<string, number>;
 };
 export type Job = {
+  workflow?: "single" | "team";
+  steps?: {
+    role: string;
+    tokens?: number;
+    ms?: number;
+    count?: number;
+    verdict?: string;
+  }[];
+  tokens?: number;
   id: string;
   status: string;
   category: string;

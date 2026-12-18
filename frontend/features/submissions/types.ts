@@ -36,6 +36,9 @@ export type History = {
   created_at: string;
 };
 export type Version = {
+  request: string | null;
+  letter: string | null;
+  extracted: boolean;
   id: string;
   number: number;
   uploads:

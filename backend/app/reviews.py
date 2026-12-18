@@ -67,6 +67,7 @@ class Search(Body):
 
 
 class Request(Assignment):
+    workflow: Literal["single", "team"] = "single"
     categories: list[str] = Field(min_length=1, max_length=1)
 
 
@@ -133,7 +134,8 @@ def detail(key: UUID, conn: DB, user: Actor, response: Response) -> Data:
     data = rag.source(conn, a)
     latest = (
         conn.execute(
-            text("""SELECT id,category,status,error_code,created_at,finished_at
+            text("""SELECT id,category,workflow,status,error_code,created_at,finished_at,
+              trace->'steps' AS steps,trace->'tokens' AS tokens
         FROM review_jobs WHERE assignment_id=:a ORDER BY created_at DESC LIMIT 1"""),
             {"a": a},
         )
@@ -337,7 +339,8 @@ def generate(key: UUID, body: Request, conn: DB, user: Actor, response: Response
         "a": body.assignment_id,
         "category": body.categories[0],
         "u": user.id,
-        "fp": fingerprint(data),
+        "workflow": body.workflow,
+        "fp": fingerprint(data, body.workflow),
     }
     if data["paper"] != key or not conn.scalar(
         text("SELECT 1 FROM reviews WHERE assignment_id=:a"), args
@@ -360,8 +363,8 @@ def generate(key: UUID, body: Request, conn: DB, user: Actor, response: Response
         raise HTTPException(429, "Assignment generation limit reached.")
     job = (
         conn.execute(
-            text("""INSERT INTO review_jobs(assignment_id,category,requested_by,fingerprint)
-             VALUES(:a,:category,:u,:fp) RETURNING id,category,status"""),
+            text("""INSERT INTO review_jobs(assignment_id,category,requested_by,fingerprint,workflow)
+             VALUES(:a,:category,:u,:fp,:workflow) RETURNING id,category,status,workflow"""),
             args,
         )
         .mappings()
