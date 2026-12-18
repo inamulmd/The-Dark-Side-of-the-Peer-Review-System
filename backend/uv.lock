@@ -914,6 +914,7 @@ dependencies = [
     { name = "pydantic", extra = ["email"] },
     { name = "pydantic-settings" },
     { name = "python-multipart" },
+    { name = "reportlab" },
     { name = "sqlalchemy" },
     { name = "tokenizers" },
     { name = "uvicorn" },
@@ -927,7 +928,6 @@ dev = [
     { name = "psutil" },
     { name = "pypdf" },
     { name = "pytest" },
-    { name = "reportlab" },
     { name = "ruff" },
 ]
 pdf = [
@@ -949,6 +949,7 @@ requires-dist = [
     { name = "pydantic", extras = ["email"], specifier = ">=2.12,<3" },
     { name = "pydantic-settings", specifier = ">=2.11,<3" },
     { name = "python-multipart", specifier = ">=0.0.34" },
+    { name = "reportlab", specifier = ">=5.1.3" },
     { name = "sqlalchemy", specifier = ">=2.0.44,<2.1" },
     { name = "tokenizers", specifier = ">=0.21,<1" },
     { name = "uvicorn", specifier = ">=0.38,<1" },
@@ -962,7 +963,6 @@ dev = [
     { name = "psutil", specifier = ">=7,<9" },
     { name = "pypdf", specifier = ">=7.4.0" },
     { name = "pytest", specifier = ">=8.4,<10" },
-    { name = "reportlab", specifier = ">=5.1.3" },
     { name = "ruff", specifier = ">=0.14" },
 ]
 pdf = [

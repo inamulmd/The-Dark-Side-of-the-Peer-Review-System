@@ -1,10 +1,11 @@
 """Handling-editor diagnostics and explicit, author-visible revision requests."""
 
+import json
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import StringConstraints
+from pydantic import Field, StringConstraints
 from sqlalchemy import text
 
 from app.ai import disagreement, reporting, revisions
@@ -23,6 +24,22 @@ Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max
 
 class Message(Body):
     text: Note
+
+
+class Letter(Message):
+    replies: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=4000)]
+    ] = Field(default_factory=list, max_length=100)
+
+
+def check_replies(conn: DB, version: UUID, body: Letter) -> str:
+    expected = conn.scalar(
+        text("SELECT jsonb_array_length(package->'feedback') FROM releases WHERE version_id=:v"),
+        {"v": version},
+    )
+    if len(body.replies) != (expected or 0):
+        raise HTTPException(422, "Answer each released comment in order.")
+    return json.dumps(body.replies)
 
 
 class Judgment(Body):
@@ -53,8 +70,8 @@ def submitted(conn: DB, version: UUID) -> list[Data]:
     # Only one independent score vector per reviewer, even after repeat invitations.
     rows = conn.execute(
         text("""
-        SELECT id,summary,recommendation,comments,incorporated,scores FROM (
-        SELECT DISTINCT ON(o.reviewer) r.id,r.summary,r.recommendation,r.comments,r.incorporated,r.submitted_at,
+        SELECT id,reviewer_name,summary,recommendation,comments,incorporated,scores FROM (
+        SELECT DISTINCT ON(o.reviewer) r.id,o.reviewer_name,r.summary,r.recommendation,r.comments,r.incorporated,r.submitted_at,
           (SELECT jsonb_object_agg(criterion,value) FROM review_scores WHERE review_id=r.id) scores
         FROM reviews r JOIN review_offers o ON r.assignment_id=o.id
         WHERE o.version_id=:v AND r.attested AND r.invalidated_at IS NULL AND o.state='completed'
@@ -165,29 +182,16 @@ def decide(version: UUID, body: Judgment, conn: DB, user: Actor, revision: Revis
 def request_round(
     key: UUID, body: Message, conn: DB, user: Actor, response: Response, revision: Revision = None
 ) -> Data:
-    require(user, "editor")
-    safe(body)
-    item = paper(conn, key, lock=True)
-    expect(item, revision, "Extracted")
-    v = item["version_id"]
-    if conn.scalar(
-        text("SELECT 1 FROM review_offers WHERE version_id=:v AND state IN ('pending','accepted')"),
-        {"v": v},
-    ):
-        raise HTTPException(409, "Finish or revoke open invitations before requesting a revision.")
-    if not submitted(conn, v):
-        raise HTTPException(409, "Wait for a valid submitted review.")
-    conn.execute(
-        text("INSERT INTO revision_requests(version_id,editor,note) VALUES(:v,principal(),:note)"),
-        {"v": v, "note": body.text},
+    from app.editorial import Decision, decide
+
+    return decide(
+        key, Decision(outcome="Minor revision", rationale=body.text), conn, user, revision
     )
-    record(conn, item, "revision_requested", "RevisionRequested")
-    return receipt(conn, key, response)
 
 
 @router.post("/manuscripts/{key}/revisions", status_code=201)
 def revise(
-    key: UUID, body: Message, conn: DB, user: Actor, response: Response, revision: Revision = None
+    key: UUID, body: Letter, conn: DB, user: Actor, response: Response, revision: Revision = None
 ) -> Data:
     require(user, "author")
     safe(body)
@@ -199,8 +203,14 @@ def revise(
         {"v": item["version_id"]},
     )
     conn.execute(
-        text("INSERT INTO revision_responses(version_id,letter) VALUES(:v,:letter)"),
-        {"v": version, "letter": body.text},
+        text(
+            "INSERT INTO revision_responses(version_id,letter,replies) VALUES(:v,:letter,CAST(:replies AS jsonb))"
+        ),
+        {
+            "v": version,
+            "letter": body.text,
+            "replies": check_replies(conn, item["version_id"], body),
+        },
     )
     conn.execute(text("UPDATE manuscripts SET mode=NULL WHERE id=:key"), {"key": key})
     record(conn, {"id": key, "version_id": version}, "revision_started", "Draft")
@@ -209,7 +219,7 @@ def revise(
 
 @router.patch("/manuscripts/{key}/response-letter")
 def amend(
-    key: UUID, body: Message, conn: DB, user: Actor, response: Response, revision: Revision = None
+    key: UUID, body: Letter, conn: DB, user: Actor, response: Response, revision: Revision = None
 ) -> Data:
     require(user, "author")
     safe(body)
@@ -218,8 +228,16 @@ def amend(
     if item["number"] < 2:
         raise HTTPException(409, "A revised draft is required.")
     conn.execute(
-        text("UPDATE revision_responses SET letter=:letter WHERE version_id=:v"),
-        {"letter": body.text, "v": item["version_id"]},
+        text(
+            "UPDATE revision_responses SET letter=:letter,replies=CAST(:replies AS jsonb) WHERE version_id=:v"
+        ),
+        {
+            "letter": body.text,
+            "v": item["version_id"],
+            "replies": check_replies(
+                conn, previous_id(conn, {"paper": key, "number": item["number"]}), body
+            ),
+        },
     )
     record(conn, item, "response_edited")
     return receipt(conn, key, response)

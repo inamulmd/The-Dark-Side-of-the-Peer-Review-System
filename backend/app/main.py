@@ -13,7 +13,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (
     analysis,
+    analytics,
     auth,
+    blind,
+    editorial,
     manuscripts,
     matching,
     reviews,
@@ -29,6 +32,9 @@ from app.workers.pdf import lifespan
 app = FastAPI(title="PeerLens", version="0.3.0", lifespan=lifespan)
 log = logging.getLogger("uvicorn.error")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(blind.router, prefix="/api/v1")
+app.include_router(editorial.router, prefix="/api/v1")
+app.include_router(analytics.router, prefix="/api/v1")
 app.include_router(workspace.router, prefix="/api/v1")
 app.include_router(manuscripts.router, prefix="/api/v1")
 app.include_router(semantic.router, prefix="/api/v1")

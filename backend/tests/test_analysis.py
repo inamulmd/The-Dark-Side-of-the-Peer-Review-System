@@ -199,7 +199,16 @@ def test_two_reviews_and_revision(mailbox):
     )
     stale = editor.get(board + "/disagreement").json()
     assert stale["count"] == 1 and stale["decision"] is None
-    check(editor, url + "/request-revision", {"text": "Explain the sample."})
+    pending = check(editor, url + "/request-revision", {"text": "Explain the sample."})
+    assert "Explain the sample" not in author.get(url + "/versions").text
+    assert (
+        editor.post(
+            url + "/decision/release",
+            headers=rev(editor, url),
+            json={"decision_id": pending["id"], "confirm": True},
+        ).status_code
+        == 200
+    )
     assert "Explain the sample" in author.get(url + "/versions").text
     assert "sampling unit" not in author.get(url + "/versions").text
     headers = rev(author, url)

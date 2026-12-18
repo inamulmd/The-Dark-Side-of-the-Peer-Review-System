@@ -20,7 +20,7 @@ def offers(
 ) -> list[Data]:
     rows = conn.execute(
         text("""
-      SELECT id,version_id,title,abstract,expires,deadline,created_at,accepted_at,
+      SELECT id,version_id,mode,title,abstract,expires,deadline,created_at,accepted_at,
         CASE WHEN acting_role()='editor' THEN reviewer END AS reviewer,
         CASE WHEN acting_role()='editor' THEN reviewer_name END AS reviewer_name,
         CASE WHEN state='pending' AND expires<=clock_timestamp() THEN 'expired'
@@ -91,8 +91,12 @@ def invite(
         "title": paper["metadata"]["title"],
         "abstract": paper["metadata"]["abstract"],
     }
-    if paper["mode"] != "single_blind":
-        raise HTTPException(409, "Double-blind invitations require a cleared anonymous copy.")
+    params["mode"] = paper["mode"]
+    if paper["mode"] == "double_blind":
+        summary = conn.scalar(text("SELECT summary FROM blind_copies WHERE version_id=:v"), params)
+        if not summary:
+            raise HTTPException(409, "Double-blind invitations require a cleared anonymous copy.")
+        params.update(title="Anonymous submission", abstract=summary)
     if deadline <= expires or not conn.scalar(text("SELECT :expires>clock_timestamp()"), params):
         raise HTTPException(422, "Expiry must be in the future and before the review deadline.")
     if not conn.scalar(text("SELECT lock_review_capacity(:v,:r)"), params):
@@ -120,9 +124,9 @@ def invite(
     try:
         offer = conn.execute(
             text("""
-           INSERT INTO review_offers(version_id,editor,reviewer,run_id,reviewer_name,title,abstract,
+           INSERT INTO review_offers(version_id,editor,reviewer,run_id,reviewer_name,title,abstract,mode,
              expires,deadline,policy)
-           VALUES(:v,principal(),:r,:run,:name,:title,:abstract,:expires,:deadline,:policy)
+           VALUES(:v,principal(),:r,:run,:name,:title,:abstract,:mode,:expires,:deadline,:policy)
            RETURNING id
         """),
             {**params, "name": candidate["name"]},

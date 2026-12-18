@@ -151,7 +151,7 @@ def test_reviewers(mailbox, monkeypatch):
     assert editor.get(url).status_code == 404
 
 
-def prepare(author, me, editor, handler, admin):
+def prepare(author, me, editor, handler, admin, mode="single_blind"):
     url, v = create(author, me)
     key = url.split("/")[-1]
     assert upload(author, url, v, fixture_pdf()).status_code == 202
@@ -161,7 +161,7 @@ def prepare(author, me, editor, handler, admin):
     assert (
         editor.post(
             ROOT + "/editor/screen",
-            json={"manuscript_id": key, "mode": "single_blind"},
+            json={"manuscript_id": key, "mode": mode},
             headers=rev(editor, url),
         ).status_code
         == 200

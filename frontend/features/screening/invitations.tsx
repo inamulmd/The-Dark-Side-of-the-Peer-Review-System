@@ -5,6 +5,7 @@ import { api, message, type Account } from "@/lib/api";
 import { stamp, documentUrl } from "@/features/submissions/types";
 
 export type Offer = {
+  mode: string;
   id: string;
   version_id: string;
   title: string;
@@ -61,6 +62,7 @@ export function Invitations({ me }: { me: Account }) {
               action,
               reason,
               conflict_attestation: fields?.has("attest") ?? false,
+              open_consent: fields?.has("consent") ?? false,
             },
             me,
           ));
@@ -102,6 +104,13 @@ export function Invitations({ me }: { me: Account }) {
             <span className="stage">{o.state}</span>
           </div>
           {openOffer(o) && <p>{o.abstract}</p>}
+          <p>
+            {o.mode === "open"
+              ? "Open review"
+              : o.mode === "double_blind"
+                ? "Double-blind review · verified text copy"
+                : "Single-blind review"}
+          </p>
           <div>
             {o.state === "pending" && <p>Respond by {stamp(o.expires)}</p>}
             <p>Review deadline · {stamp(o.deadline)}</p>
@@ -119,6 +128,12 @@ export function Invitations({ me }: { me: Account }) {
                 <input name="attest" type="checkbox" required />I have checked
                 for conflicts and know of none.
               </label>
+              {o.mode === "open" && (
+                <label className="choice">
+                  <input name="consent" type="checkbox" required />I agree to
+                  show my name to the author with released feedback.
+                </label>
+              )}
               <div className="row">
                 <button className="primary compact" disabled={busy}>
                   Accept invitation

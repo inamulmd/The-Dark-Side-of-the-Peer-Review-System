@@ -12,6 +12,7 @@ import {
   type Version,
 } from "@/features/submissions/types";
 import { label } from "@/features/review/types";
+import { Decision } from "@/features/editorial/decision";
 
 type Props = {
   paper: Paper;
@@ -487,18 +488,25 @@ function Letter({
   button,
   disabled,
   initial,
+  comments,
+  replies,
   send,
 }: {
   title: string;
   button: string;
   disabled: boolean;
   initial?: string;
-  send: (value: string) => void;
+  comments?: { body: string }[];
+  replies?: string[] | null;
+  send: (value: string, replies: string[]) => void;
 }) {
   return (
     <form
       className="paper-stack"
-      onSubmit={(e) => send(String(fields(e).get("note")))}
+      onSubmit={(e) => {
+        const f = fields(e);
+        send(String(f.get("note")), f.getAll("reply").map(String));
+      }}
     >
       <label>
         {title}
@@ -511,6 +519,18 @@ function Letter({
           defaultValue={initial}
         />
       </label>
+      {comments?.map((c, i) => (
+        <label key={i}>
+          Reply to comment {i + 1} · {c.body}
+          <textarea
+            name="reply"
+            required
+            minLength={3}
+            maxLength={4000}
+            defaultValue={replies?.[i]}
+          />
+        </label>
+      ))}
       <button className="primary" disabled={disabled}>
         {button}
       </button>
@@ -542,7 +562,12 @@ export function Rounds({
               <strong>Author response</strong> · {v.letter}
             </p>
           )}
-          {v.request && (
+          {v.replies?.map((r, i) => (
+            <p key={i}>
+              <strong>Reply to comment {i + 1}</strong> · {r}
+            </p>
+          ))}
+          {v.request && !v.released && (
             <p>
               <strong>Editor request</strong> · {v.request}
             </p>
@@ -559,7 +584,10 @@ export function Rounds({
             title="Response to the editor"
             button="Create revised draft"
             disabled={busy}
-            send={(text) => void mutate(path + "/revisions", { text })}
+            comments={versions[0].released?.feedback}
+            send={(text, replies) =>
+              void mutate(path + "/revisions", { text, replies })
+            }
           />
         </>
       )}
@@ -576,8 +604,14 @@ export function Rounds({
               button="Save letter"
               disabled={busy}
               initial={versions[0].letter ?? ""}
-              send={(text) =>
-                void mutate(path + "/response-letter", { text }, "PATCH")
+              comments={versions[1]?.released?.feedback}
+              replies={versions[0].replies}
+              send={(text, replies) =>
+                void mutate(
+                  path + "/response-letter",
+                  { text, replies },
+                  "PATCH",
+                )
               }
             />
           </details>
@@ -591,15 +625,9 @@ const tools = [
   { name: "Reporting checklist", key: "reporting", icon: ClipboardCheck },
   { name: "Review differences", key: "disagreement", icon: ChartNoAxesColumn },
   { name: "Compare versions", key: "comparison", icon: GitCompareArrows },
-  { name: "Request revision", key: "request", icon: Mail },
+  { name: "Editorial decision", key: "request", icon: Mail },
 ];
-export function AnalysisDesk({
-  paper,
-  versions,
-  me,
-  busy,
-  mutate,
-}: Props & { me: Account }) {
+export function AnalysisDesk({ paper, versions, me }: Props & { me: Account }) {
   const [tab, setTab] = useState("");
   const [version, setVersion] = useState(paper.version_id);
   const [profile, setProfile] = useState("machine_learning");
@@ -696,24 +724,7 @@ export function AnalysisDesk({
           ))}
       </div>
       {tab === "request" ? (
-        <>
-          <p>
-            The author will see only your message. Include the changes you want
-            them to make. First collect a valid review and close any open
-            invitations. The manuscript leaves the editor queue while the author
-            prepares a new draft.
-          </p>
-          <Letter
-            title="Revision request for author"
-            button="Send revision request"
-            disabled={busy}
-            send={(text) =>
-              void mutate("/manuscripts/" + paper.id + "/request-revision", {
-                text,
-              })
-            }
-          />
-        </>
+        <Decision paper={paper} me={me} reload={() => location.reload()} />
       ) : (
         tab && (
           <>

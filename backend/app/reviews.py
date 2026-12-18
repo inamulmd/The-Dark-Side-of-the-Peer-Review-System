@@ -275,6 +275,10 @@ def invalidate(key: UUID, body: Conflict, conn: DB, user: Actor, revision: Revis
     if not row["attested"] or row["invalidated_at"]:
         raise HTTPException(409, "Report an active conflict through the assignment.")
     conn.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(CAST(:v AS text),10))"),
+        {"v": row["version_id"]},
+    )
+    conn.execute(
         text("""UPDATE reviews SET invalidated_at=clock_timestamp(),invalidation_reason=:r,
                   revision=revision+1 WHERE id=:id"""),
         {"id": key, "r": body.reason.strip()},

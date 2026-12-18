@@ -14,6 +14,7 @@ export type Job = {
   attempts: number;
 };
 export type Paper = {
+  blind_ready: boolean;
   id: string;
   version_id: string;
   number: number;
@@ -35,7 +36,15 @@ export type History = {
   role: string;
   created_at: string;
 };
+export type Package = {
+  outcome: string;
+  rationale: string;
+  version: number;
+  feedback: { label: string; body: string }[];
+};
 export type Version = {
+  replies: string[] | null;
+  released: Package | null;
   request: string | null;
   letter: string | null;
   extracted: boolean;

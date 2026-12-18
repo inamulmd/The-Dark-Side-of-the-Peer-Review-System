@@ -115,6 +115,24 @@ async function reviewRound(
       keyWarnings.push(entry.text());
   });
   await login(editor, "editor");
+  if (revise) {
+    await editor.getByRole("button", { name: "View report" }).click();
+    const reportFile = editor.waitForEvent("download");
+    await editor.getByRole("link", { name: "Export filtered JSON" }).click();
+    const report = JSON.parse(
+      readFileSync(await (await reportFile).path(), "utf-8"),
+    );
+    expect(report.total).toBeGreaterThan(0);
+    expect(report.items).toHaveLength(report.total);
+    await editor
+      .locator(".editor-stats")
+      .screenshot({ path: info.outputPath("editor-analytics.png") });
+    await editor.getByLabel("Search title").fill("Unmatched title!");
+    await editor.getByRole("button", { name: "Apply filters" }).click();
+    await expect(
+      editor.getByText("No assigned submissions match these filters."),
+    ).toBeVisible();
+  }
   await editor.getByRole("link", { name: "Open assigned manuscripts" }).click();
   await editor.getByText("Synthetic extraction fixture").click();
   await editor.getByText("Start screening").click();
@@ -409,18 +427,46 @@ async function reviewRound(
   if (revise) {
     await desk.getByText("Review differences").click();
     await expect(desk.getByText(/1 valid review submitted/)).toBeVisible();
-    await desk.getByText("Request revision").click();
+    await desk.getByText("Editorial decision").click();
     await desk
-      .getByLabel("Revision request for author")
+      .getByLabel("Message to the author")
       .fill("Please expand the table notes.");
-    await desk.getByText("Send revision request").click();
+    await desk.getByLabel(/Clarify the table labels/i).check();
+    await desk.getByText("Record private decision").click();
+    await expect(
+      desk.getByText("Please expand the table notes."),
+    ).toBeVisible();
+    await desk.screenshot({ path: info.outputPath("private-decision.png") });
+    await page.reload();
+    await expect(page.getByText("Extracted", { exact: true })).toBeVisible();
+    await expect(page.getByText("Please expand the table notes.")).toHaveCount(
+      0,
+    );
+    await desk.getByLabel("I checked the wording", { exact: false }).check();
+    await desk.getByText("Release to author").click();
     await expect(
       editor.getByText("Revision requested", { exact: true }),
     ).toBeVisible();
     await page.reload();
+    await expect(
+      page.getByText("Please expand the table notes."),
+    ).toBeVisible();
+    const decisionFile = page.waitForEvent("download");
+    await page.getByText("Download decision").click();
+    const released = readFileSync(await (await decisionFile).path(), "utf-8");
+    expect(released).toContain("Please clarify the table labels.");
+    expect(released).toContain("Please expand the table notes.");
+    await page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: "Released decision" }) })
+      .last()
+      .screenshot({ path: info.outputPath("author-decision.png") });
     await page
       .getByLabel("Response to the editor")
       .fill("We added a second page with more information.");
+    await page
+      .getByLabel(/Reply to comment 1/)
+      .fill("We clarified the labels below the table.");
     await page.getByText("Create revised draft").click();
     await page.getByLabel("Choose PDF").setInputFiles({
       name: "revision.pdf",
@@ -437,6 +483,7 @@ async function reviewRound(
       page.getByText("Your submission is locked", { exact: false }),
     ).toBeVisible();
     await editor.reload();
+    await editor.getByLabel("Review mode").selectOption("double_blind");
     await editor.getByText("Start screening").click();
     await editor.getByRole("checkbox").check();
     await editor.getByRole("button", { name: "Extract text" }).click();
@@ -453,6 +500,27 @@ async function reviewRound(
     await desk.getByText("Save assessment").click();
     await expect(desk.getByText("Editor · Partially Addressed")).toBeVisible();
     await desk.screenshot({ path: info.outputPath("version-comparison.png") });
+    await editor.getByText("Prepare anonymous copy").click();
+    await editor
+      .getByLabel("Reviewer text")
+      .fill("Methods. Independent examples were collected and evaluated.");
+    await editor
+      .getByLabel("Anonymous invitation summary")
+      .fill("A controlled example of table layout.");
+    await editor.getByText("Generate preview").click();
+    await expect(editor.getByText("Inspect anonymous PDF")).toBeVisible();
+    await editor
+      .locator("section")
+      .filter({
+        has: editor.getByRole("heading", {
+          name: "Double-blind reviewer copy",
+        }),
+      })
+      .last()
+      .screenshot({ path: info.outputPath("anonymous-copy.png") });
+    await editor.getByLabel("I verified the PDF", { exact: false }).check();
+    await editor.getByText("Approve reviewer copy").click();
+    await expect(editor.getByText(/Approved for this version/)).toBeVisible();
     expect(keyWarnings).toEqual([]);
     await reviewer.close();
     await editorSession.close();

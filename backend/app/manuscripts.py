@@ -49,7 +49,7 @@ class Extract(Version):
 
 class Screen(Body):
     manuscript_id: UUID
-    mode: Literal["single_blind", "double_blind"]
+    mode: Literal["single_blind", "double_blind", "open"]
 
 
 class Route(Body):
@@ -248,6 +248,10 @@ def withdraw(
     require(user, "author")
     item = paper(conn, key, lock=True)
     check_revision(revision, item["revision"])
+    if item["state"] in {"Accepted", "Rejected", "Archived"} or conn.scalar(
+        text("SELECT decision_pending(:v)"), {"v": item["version_id"]}
+    ):
+        raise HTTPException(409, "Withdrawal is closed during or after a decision.")
     if item["state"] != "Withdrawn":
         conn.execute(
             text("""
@@ -268,7 +272,9 @@ def versions(key: UUID, user: Actor, conn: DB) -> Data:
         SELECT v.id,v.number,v.metadata->>'title' AS title,v.submitted_at,
           (SELECT note FROM revision_requests WHERE version_id=v.id) AS request,
           (SELECT letter FROM revision_responses WHERE version_id=v.id) AS letter,
+          (SELECT replies FROM revision_responses WHERE version_id=v.id) AS replies,
           EXISTS(SELECT FROM extractions WHERE version_id=v.id) AS extracted,
+          (SELECT package FROM releases WHERE version_id=v.id) AS released,
           (SELECT jsonb_agg(jsonb_build_object('id',d.id,'sha256',d.sha256,'pages',d.pages,
            'number',d.upload_number,'created_at',d.created_at) ORDER BY d.upload_number DESC)
            FROM documents d WHERE d.version_id=v.id AND (acting_role()='author' OR

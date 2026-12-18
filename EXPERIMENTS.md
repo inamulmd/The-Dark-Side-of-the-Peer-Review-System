@@ -2,6 +2,20 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 10 controlled checks · 18 December 2026
+
+These are software checks with fictional accounts and generated manuscripts. They do not measure anonymity in real submissions or the quality of editorial judgments.
+
+| Check | Observed outcome |
+|---|---|
+| Double-blind invitation and access | The API blocked an early invitation, a changed preview and a second approval. The reviewer received the approved bytes and retrieved the edited passage. Access closed after submission. |
+| Two valid reviews and acceptance | The author could not retrieve a private decision. Repeating release produced one notification. The package contained the selected comment with a reviewer number. The original PDF remained readable to the author after archiving. |
+| Open review and a late conflict | Acceptance without consent failed. The editor saw an identified comment after consent. A conflict declared after the private decision blocked release. Cancellation left the author without a decision. |
+| Expired invitation | The editor's decision screen counted zero outstanding invitations after expiry and one after a new offer. |
+| Browser downloads and revision | The filtered JSON contained the reported number of rows. The downloaded author letter included the selected comment and the editor's message. The author replied and resubmitted. The editor compared the versions and approved a reviewer copy for round two. |
+
+Reproduce with the [isolated test setup](README.md) and `uv run --locked pytest -q tests/test_editorial.py tests/test_analysis.py` in the backend. Before a pilot, independently check indirect identity cues, missing figures, text fidelity, review thresholds and the handling of conflicts discovered after release.
+
 ### Phase 9 controlled checks · 18 December 2026
 
 Run [the synthetic analysis tests](backend/tests/test_analysis.py) against the disposable database with the [local setup](README.md). Use separate submissions for the single and team conditions because the assistant rejects overlapping suggestions within one assignment. The tests require no external inference or mail delivery.

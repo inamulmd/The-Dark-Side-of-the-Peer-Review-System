@@ -94,11 +94,11 @@ def participant(mailbox, lab="Second Lab"):
     return client, me["id"]
 
 
-def manuscript(mailbox):
+def manuscript(mailbox, mode="single_blind"):
     author, me = account(mailbox)
     editor, handler = granted(mailbox, "editor")
     admin, _ = granted(mailbox, "admin")
-    url, extraction = prepare(author, me, editor, handler, admin)
+    url, extraction = prepare(author, me, editor, handler, admin, mode)
     version = extraction["version_id"]
     base = ROOT + "/ai/manuscripts/" + url.split("/")[-1]
     queued = editor.post(
@@ -296,7 +296,9 @@ def test_recheck_replacement_and_withdrawal(mailbox):
     sleep(2.1)
     assert respond(reviewer, ticket.json()["id"]).status_code == 409
     assert reviewer.get(ROOT + "/invitations/" + ticket.json()["id"]).json()["state"] == "expired"
+    assert editor.get(url + "/decision").json()["outstanding"] == 0
     first = invite(rid).json()["id"]
+    assert editor.get(url + "/decision").json()["outstanding"] == 1
     assert respond(reviewer, first, "decline").status_code == 200
     first = invite(rid).json()["id"]
     assert respond(reviewer, first).status_code == 200

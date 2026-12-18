@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BlindCopy, PackageView } from "@/features/editorial/decision";
 import { AnalysisDesk, Rounds } from "@/features/analysis/desk";
 import { useEffect, useState } from "react";
 import {
@@ -168,6 +169,39 @@ export default function Submission({
         <h1>{p.metadata.title || "Untitled manuscript"}</h1>
       </div>
       {warning}
+      {!author && p.state === "Extracted" && p.mode === "double_blind" && (
+        <BlindCopy paper={p} me={me} />
+      )}
+      {data.versions.map(
+        (v) =>
+          v.released && (
+            <section
+              key={"release-" + v.id}
+              className="panel analysis-desk paper-stack"
+            >
+              <h2>Released decision</h2>
+              <PackageView data={v.released} download />
+              {!author &&
+                p.version_id === v.id &&
+                ["Accepted", "Rejected"].includes(p.state) && (
+                  <details>
+                    <summary>Archive completed manuscript</summary>
+                    <p>
+                      The original and released decision will remain available
+                      in history.
+                    </p>
+                    <button
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => void mutate(path + "/archive", {})}
+                    >
+                      Confirm archive
+                    </button>
+                  </details>
+                )}
+            </section>
+          ),
+      )}
       {!author && p.state === "Extracted" && (
         <AnalysisDesk
           key={"desk-" + p.revision}
@@ -360,6 +394,7 @@ export default function Submission({
                   >
                     <option value="single_blind">Single-blind</option>
                     <option value="double_blind">Double-blind</option>
+                    <option value="open">Open review</option>
                   </select>
                 </label>
                 <p>
@@ -380,7 +415,11 @@ export default function Submission({
             )}
             {p.mode && (
               <p>
-                {p.mode === "single_blind" ? "Single-blind" : "Double-blind"}{" "}
+                {p.mode === "single_blind"
+                  ? "Single-blind"
+                  : p.mode === "open"
+                    ? "Open"
+                    : "Double-blind"}{" "}
                 review
               </p>
             )}
@@ -447,42 +486,45 @@ export default function Submission({
               ))}
             </ol>
           </section>
-          {author && p.state !== "Withdrawn" && (
-            <div className="panel paper-stack">
-              {confirm === "withdraw" ? (
-                <>
-                  <strong>Withdraw this manuscript?</strong>
-                  <p>
-                    This permanently closes the submission and revokes editorial
-                    access. Your history will remain available.
-                  </p>
+          {author &&
+            !["Withdrawn", "Accepted", "Rejected", "Archived"].includes(
+              p.state,
+            ) && (
+              <div className="panel paper-stack">
+                {confirm === "withdraw" ? (
+                  <>
+                    <strong>Withdraw this manuscript?</strong>
+                    <p>
+                      This permanently closes the submission and revokes
+                      editorial access. Your history will remain available.
+                    </p>
+                    <button
+                      className="secondary withdraw"
+                      disabled={busy}
+                      onClick={() =>
+                        void mutate(path + "/withdraw", { confirm: true })
+                      }
+                    >
+                      Confirm withdrawal
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => setConfirm(null)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
                   <button
-                    className="secondary withdraw"
-                    disabled={busy}
-                    onClick={() =>
-                      void mutate(path + "/withdraw", { confirm: true })
-                    }
+                    className="text-button withdraw"
+                    disabled={busy || dirty}
+                    onClick={() => setConfirm("withdraw")}
                   >
-                    Confirm withdrawal
+                    Withdraw manuscript
                   </button>
-                  <button
-                    className="text-button"
-                    onClick={() => setConfirm(null)}
-                  >
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <button
-                  className="text-button withdraw"
-                  disabled={busy || dirty}
-                  onClick={() => setConfirm("withdraw")}
-                >
-                  Withdraw manuscript
-                </button>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
         </div>
       </div>
     </div>

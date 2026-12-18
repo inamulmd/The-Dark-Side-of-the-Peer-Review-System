@@ -75,6 +75,7 @@ class Revoke(Version):
 
 
 class Reply(Body):
+    open_consent: bool = Field(default=False, strict=True)
     model_config = ConfigDict(str_strip_whitespace=True)
     action: Literal["accept", "decline", "conflict"]
     conflict_attestation: bool = Field(default=False, strict=True)
@@ -250,6 +251,12 @@ def respond(key: UUID, body: Reply, user: Actor, conn: DB) -> Data:
     safe(body)
     if body.action == "accept" and (not body.conflict_attestation or body.reason):
         raise HTTPException(422, "Confirm that you have no known conflict before accepting.")
+    if (
+        body.action == "accept"
+        and assignments.one(conn, key)["mode"] == "open"
+        and not body.open_consent
+    ):
+        raise HTTPException(422, "Consent to name disclosure is required for open review.")
     if body.action == "conflict" and not body.reason:
         raise HTTPException(422, "Describe the conflict for the editor.")
     return assignments.transition(

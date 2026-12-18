@@ -2,6 +2,50 @@
   margin-bottom: 22px;
   overflow-wrap: anywhere;
 }
+.editor-stats form.row {
+  align-items: end;
+}
+.editor-stats form label {
+  min-width: 0;
+  flex: 1 1 138px;
+}
+.ed-counts {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+}
+.ed-counts > div {
+  background: var(--base);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ed-counts strong {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.ed-bars {
+  max-height: 250px;
+  overflow: auto;
+}
+.ed-bars > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+.ed-bars meter {
+  width: 100%;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.ed-bars meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
 .analysis-desk .secondary[aria-pressed="true"] {
   color: var(--accent);
   background: var(--tint);

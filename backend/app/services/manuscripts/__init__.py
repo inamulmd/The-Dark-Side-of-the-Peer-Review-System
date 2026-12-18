@@ -14,6 +14,7 @@ MAX_BYTES = 20 * 1024 * 1024
 JOB_FIELDS = "id,version_id,kind,status,attempts,error_code,created_at,finished_at"
 PAPER_FIELDS = """
  SELECT m.id,m.state,m.mode,m.revision,m.created_at,m.updated_at,
+        EXISTS(SELECT FROM blind_copies WHERE version_id=v.id) AS blind_ready,
         v.id AS version_id,v.number,v.metadata,v.submitted_at,
         d.id AS document_id,d.sha256,d.pages,d.bytes,d.upload_number
  FROM manuscripts m JOIN versions v ON v.paper=m.id

@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can compare valid reviews, check reporting, request revisions and inspect changes. Final decisions and release remain pending.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can compare reviews, request revisions, release decisions and track their assigned papers.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -76,7 +76,7 @@ Sign in again and select **Administrator** from the workspace selector. In **Use
 
 The API worker requires a running Docker engine with Linux containers. Rebuild the parser after changes to the parser code or lockfile. If a job reports an unavailable parser, check `docker image inspect peerlens-parser:phase4` and run the build command above. Upload a rejected file again after fixing the cause. Editors can retry a failed extraction. An image-only PDF requires a searchable replacement, and this build has no OCR. For an unusable frozen original, withdraw and create a new draft.
 
-### Phase 9 · Review and revise
+### Phase 10 · Run a review and release a decision
 
 For an existing checkout, stop the app servers, keep Docker running and use PowerShell from the repository root. Then restart both servers with the commands above.
 
@@ -85,10 +85,18 @@ uv sync --directory backend --locked
 uv run --directory backend --locked alembic upgrade head
 ```
 
+1. **Editor** · Choose the review mode when screening a submitted paper. For double-blind review, extract the paper and choose **Prepare anonymous copy**. Check the summary and text for names, institutions, self-citations and other clues. Choose **Generate preview**, read the PDF and use **Approve reviewer copy** only if it is safe and complete. Approval locks this version. The text-only copy can lose figures, symbols and layout. Keep invitations on hold if reviewers would lack essential evidence.
+2. **Editor** · Check conflicts and invite eligible reviewers. Open review requires consent to share the reviewer's name on released feedback. Under **Overview**, select **View report** to inspect workload, deadlines, conflicts and outcomes for your assigned papers. Use the date and status filters before exporting.
+3. **Editor** · After the reviewers submit their reviews, open **Editorial decision**. Resolve outstanding invitations and assignments first. A revision needs one valid review. Acceptance and rejection need two distinct valid reviewers. Choose an outcome, write the author message, select feedback and choose **Record private decision**.
+4. **Editor** · Read the private preview. Check the identities and wording, confirm and select **Release to author**. If the review panel changes, cancel the private decision and reassess. Released decisions are permanent. The editor can archive accepted or rejected papers.
+5. **Author** · Open the manuscript after notification. Use **Download decision** to keep a copy. If a revision is requested, reply to the editor and each shared comment, then create a revised draft. Upload the new PDF and submit it for the next round.
+
+### Review analysis and revisions
+
 1. **Editor** · Open an extracted paper. Under **Editorial analysis**, choose **Reporting checklist**. Set the study profile first. For a paper describing a future experiment, try **Conceptual proposal**. Open a row to inspect a source page or record a correction. The score estimates reporting completeness only.
 2. **Reviewer** · Accept an eligible single-blind invitation and open the review workspace. With the local model installed, choose **Three-role review** and **Generate suggestion**. Inspect the run details and verify the quote before deciding whether to use the feedback. Manual reviews still work offline.
 3. **Editor** · Open **Review differences** after two independent reviews. Expand the summaries and compare criterion gaps. Recording a preference for another opinion does not send an invitation. Follow the link to check conflicts and invite someone eligible.
-4. **Editor** · After at least one valid submission and no open invitations, use **Request revision**. Write a message suitable for the author. Only this note is shared.
+4. **Editor** · Under **Editorial decision**, choose **Minor revision** or **Major revision** and follow the release steps above. The author receives the message and selected comments. Scores and private notes stay with the editorial team.
 5. **Author** · Reopen the paper. Respond to the editor and choose **Create revised draft**. Keep the author emails unchanged, upload the revised PDF and submit again. The editor cannot access the new draft until submission.
 6. **Editor** · Screen and extract the submitted revision. Select **Compare versions**, inspect the letter, text changes and matched passages, then record a judgment with a reason. The version selector opens older reports read-only. Every new round needs its own index and assignments.
 
@@ -120,7 +128,7 @@ After a Phase 6 installation, run `uv sync --directory backend --locked` and `uv
 1. In the editor workspace, open a single-blind submission and build its index. Under **Conflicts and invitations**, choose **Inspect reviewer**. Look at every finding and its sources. The proposed `COAUTHOR_YEARS` setting defaults to three inclusive calendar years. Changing this policy invalidates existing offers and assignments on the next check.
 2. To test a hold, choose **Add relationship evidence**. Select a submitted author, record a shared project and its source, and save. Inspect the path. After checking the evidence, document a decision to clear the hold or confirm a conflict. Confirmed conflicts cannot be cleared here. An unverified fact needs investigation.
 3. For an indirect connection, add a verified reviewer work and a verified author work with distinct work identifiers, dates, sources and the same verified collaborator ID. The path is advisory. Names alone are insufficient to link people.
-4. Rank reviewers again after any changes. Select an eligible reviewer, open **Invite this reviewer**, enter a future response time and a later review deadline, and send. Use an additional reviewer or atomically replace an existing reviewer. **Revoke access** closes an offer or assignment. Double-blind invitations are blocked until the platform supports a cleared anonymous copy.
+4. Rank reviewers again after any changes. Select an eligible reviewer, open **Invite this reviewer**, enter a future response time and a later review deadline, and send. Use an additional reviewer or atomically replace an existing reviewer. **Revoke access** closes an offer or assignment. Double-blind invitations require an approved copy for the current version.
 5. In the recipient's reviewer workspace, open **Review invitations**. Decline, declare a conflict or attest to no known conflict and accept. Only an active assignment opens the submitted PDF. Try **Declare a conflict** after acceptance and verify that the file is no longer accessible. Refresh checks in the editor workspace. Notifications appear in the application. No email invitation is sent.
 
 ### Write a review

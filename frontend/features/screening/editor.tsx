@@ -345,11 +345,10 @@ function SendOffer({
   write: Write;
 }) {
   const [replace, setReplace] = useState("");
-  if (paper.mode !== "single_blind")
+  if (paper.mode === "double_blind" && !paper.blind_ready)
     return (
       <p>
-        Double-blind invitations require a cleared anonymous PDF. Invitations
-        are unavailable for this version.
+        Prepare and approve the anonymous PDF above before inviting reviewers.
       </p>
     );
   if (person.state !== "eligible") return null;

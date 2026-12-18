@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Analytics } from "@/features/editorial/analytics";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -128,8 +129,13 @@ function Notices({ data, full }: { data: State; full: boolean }) {
               >
                 Review assignment updated
               </Link>
-            ) : (
+            ) : item.kind === "password_changed" ? (
               "Password changed"
+            ) : (
+              <Link href="/manuscripts">
+                {item.kind.charAt(0).toUpperCase() +
+                  item.kind.slice(1).replaceAll("_", " ")}
+              </Link>
             )}
             <p>{new Date(item.created_at).toLocaleString()}</p>
           </div>
@@ -342,6 +348,7 @@ export default function Workspace({
                       <ArrowUpRight size={18} />
                     </Link>
                   )}
+                  {me.active_role === "editor" && <Analytics />}
                   <div className="overview-grid">
                     <Notices data={data} full={false} />
                     <section className="panel profile-card">

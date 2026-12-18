@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**18 December 2026 · Phase 9 review analysis and manuscript revisions.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**18 December 2026 · Phase 10 editorial workflow.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-Reviewers can choose a single local model call or a three-role workflow with a separate evidence check. Editors can inspect reporting, compare valid reviews, request revisions and assess changes. Authors can reply and submit a new PDF while preserving the original. [Synthetic checks](EXPERIMENTS.md) cover a late conflict and a revised submission. Final editorial decisions and their release remain pending.
+Editors can approve a separate copy for double-blind review, invite reviewers, inspect submitted reports, record a private decision and choose what to release. Authors can download the decision, reply to each shared comment and submit a revised PDF. The editor overview shows progress across assigned papers. [Synthetic checks](EXPERIMENTS.md) cover access boundaries and late conflicts.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -46,10 +46,10 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 4 · Manuscript management | Local checks passed | See the verification log below for the tested workflow and limitations. |
 | 5 · NLP and embeddings | Local checks passed | Independent annotations and a rights-cleared research split remain pending. |
 | 6 · Hybrid recommendation | Local ranking checks passed | Independent research judgments and a rights-cleared split are still needed to evaluate relevance. |
-| 7 · Conflict and similarity | Local workflow implemented | Independent judgments, permissioned research corpus, institutional policy review and anonymous derivatives are still needed. |
+| 7 · Conflict and similarity | Local workflow implemented | Independent judgments, a permissioned research corpus and institutional policy review are still needed. |
 | 8 · Review assistant | Local workflow implemented | Independent evidence support checks, broader retrieval evaluation and testing beyond the Windows CPU trial are pending. |
 | 9 · Advanced AI | Local workflow implemented | Independent reporting and concern labels, threshold calibration and a controlled single versus team study remain pending. |
-| 10 · Editorial | Pending | Double-blind review, decisions, explicit release, notifications and analytics |
+| 10 · Editorial | Local workflow implemented | Double-blind text copies require human inspection. Review thresholds and archiving policy need institutional validation. |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
 | 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
 
@@ -139,5 +139,15 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Final checks.** All five Phase 9 backend tests passed with the local Qwen model installed. Ruff, mypy, TypeScript, ESLint, three frontend unit tests and the production build passed. The final Chromium revision run passed with the duplicate-key check enabled. Development uses `0008_analysis`. The local proxy reported ready, login returned 200 and signed-out report access returned 401.
 - **Suggested commit** `Help editors compare reviews and track changes across manuscript revisions`.
 - **Next task.** Phase 10 completes the editorial process, starting with anonymous copies, eligibility checks and separate decision and release actions.
+
+### Phase 10 · Editorial workflow
+
+- **Objective.** Connect invitations and structured reviews to a human decision, controlled release, revision or archive.
+- **Implementation.** Migrations `0009_editorial` and `0010_replies` add access policies, approved copies, decisions, releases, notifications and ordered replies. ReportLab is a runtime dependency. See `backend/app/blind.py`, `editorial.py`, `analytics.py`, the manuscript, screening and assignment routes and `frontend/features/editorial`. Tests include `backend/tests/test_editorial.py` and `frontend/tests/e2e/submissions.spec.ts`.
+- **Verification.** Tested the first migration in both directions on the disposable database. Ran `uv run --locked pytest -q -rs --tb=short` with 35 passes, then reran six focused analysis and editorial tests after adding replies. Ruff, mypy, TypeScript, ESLint, three frontend unit tests and the production build passed. The local preview uses `0010_replies`. Its health endpoint returned ready, login returned 200 and signed-out analytics returned 401.
+- **Browser and regression checks.** All four Chromium workflows passed with `npm.cmd run test:e2e`. Reran the revision workflow with assertions on the downloaded JSON and author letter. All six tests in `test_screening.py` and `test_editorial.py` passed after excluding expired invitations from the outstanding count. The final production build passed.
+- **Limits.** Text reconstruction can lose figures, equations and layout. A person must check anonymity and scientific completeness. The pilot allows revision after one valid review and requires two independent reviews for acceptance or rejection. Archiving is manual.
+- **Suggested commit** `Let editors approve anonymous copies and release decisions to authors`.
+- **Next task.** Phase 11 covers evaluation, baseline comparisons, benchmarks and failure analysis. Begin with rights-cleared examples and independent judgments.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).
