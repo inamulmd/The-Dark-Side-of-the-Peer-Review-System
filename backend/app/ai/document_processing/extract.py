@@ -29,6 +29,13 @@ HEADINGS = {
     "method": "Methodology",
     "methods": "Methodology",
     "methodology": "Methodology",
+    "proposed approach": "Proposed approach",
+    "proposed framework": "Proposed framework",
+    "proposed method": "Proposed method",
+    "proposed system": "Proposed system",
+    "proposed evaluation": "Proposed evaluation",
+    "evaluation": "Evaluation",
+    "evaluation plan": "Evaluation plan",
     "experimental setup": "Experimental setup",
     "experiments": "Experiments",
     "results": "Results",
@@ -159,6 +166,30 @@ def margin_key(row: dict[str, Any], height: float) -> str:
     return ""
 
 
+def title_span(boxes: list[list[float]], page_height: float) -> tuple[int, int]:
+    """Use line heights and vertical spacing to separate a title from headers and authors."""
+    heights = [box[3] - box[1] for box in boxes]
+    start = 0
+    if len(boxes) > 1:
+        gap = boxes[1][1] - boxes[0][3]
+        if (boxes[0][1] < 0.04 * page_height and gap > 2 * heights[0]) or (
+            boxes[0][1] < 0.08 * page_height and gap > heights[0] and heights[1] >= 1.4 * heights[0]
+        ):
+            start = 1
+    # Join tightly spaced title lines only with evidence of smaller text below.
+    size = heights[start]
+    stop = start + 1
+    while (
+        stop < min(len(boxes), start + 5)
+        and 0.9 * size <= heights[stop] <= 1.1 * size
+        and 0 <= boxes[stop][1] - boxes[stop - 1][3] <= 0.6 * size
+    ):
+        stop += 1
+    if stop == len(boxes) or heights[stop] > 0.82 * size:
+        stop = start + 1
+    return start, stop
+
+
 def extract(data: bytes) -> dict[str, Any]:
     pages: list[dict[str, Any]] = []
     repeats: Counter[str] = Counter()
@@ -234,18 +265,12 @@ def extract(data: bytes) -> dict[str, Any]:
         if part["name"] == "Front matter" and part["page"] == 1:
             lines = value.splitlines()
             # Preserve isolated running heads as source text, but skip them for title inference.
-            boxes = part["boxes"]
-            if (
-                len(lines) > 1
-                and len(boxes) > 1
-                and boxes[0][1] < 0.04 * pages[0]["height"]
-                and boxes[1][1] - boxes[0][3] > 2 * (boxes[0][3] - boxes[0][1])
-            ):
-                lines = lines[1:]
+            start, stop = title_span(part["boxes"], pages[0]["height"])
+            if start:
                 flags.append("Possible running header on page 1. Check the extracted title.")
-            metadata["title"] = lines[0][:500]
-            if len(lines) > 1:
-                metadata["byline"] = "\n".join(lines[1:6])[:1000]
+            metadata["title"] = " ".join(lines[start:stop])[:500]
+            if len(lines) > stop:
+                metadata["byline"] = "\n".join(lines[stop : stop + 5])[:1000]
         if part["name"] in ("Abstract", "Keywords"):
             field = part["name"].lower()
             metadata[field] = (metadata.get(field, "") + " " + value).strip()[:10000]

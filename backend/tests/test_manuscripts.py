@@ -54,6 +54,41 @@ def fixture_pdf(kind="normal", pages=1):
     return out.getvalue()
 
 
+def test_multiline_title_and_proposed_sections():
+    out = io.BytesIO()
+    c = Canvas(out, pagesize=(600, 800))
+    c.setFont("Helvetica", 8)
+    c.drawCentredString(300, 750, "Workshop draft")
+    c.setFont("Helvetica-Bold", 18)
+    for i, line in enumerate(["Evaluating", "Scientific Search", "Systems"]):
+        c.drawCentredString(300, 710 - 23 * i, line)
+    c.setFont("Helvetica", 10)
+    c.drawCentredString(300, 630, "Example Author")
+    for i, line in enumerate(
+        [
+            "1. Introduction",
+            "Why retrieval matters.",
+            "2. Proposed framework",
+            "A search module ranks passages.",
+            "3. Proposed evaluation",
+            "We plan to measure latency.",
+            "4. Conclusion",
+            "A pilot remains necessary.",
+        ]
+    ):
+        c.drawString(40, 580 - 22 * i, line)
+    c.showPage()
+    c.save()
+    result = run(out.getvalue(), "extract")
+    assert result["metadata"]["title"] == "Evaluating Scientific Search Systems"
+    assert result["metadata"]["byline"] == "Example Author"
+    parts = {p["name"]: p["text"] for p in result["sections"]}
+    assert parts["Front matter"].startswith("Workshop draft")
+    assert parts["Introduction"] == "Why retrieval matters."
+    assert parts["Proposed framework"] == "A search module ranks passages."
+    assert parts["Proposed evaluation"] == "We plan to measure latency."
+
+
 def test_parser():
     single = run(fixture_pdf(), "extract")
     assert single["metadata"]["title"] == "Synthetic extraction fixture"

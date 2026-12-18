@@ -1,0 +1,135 @@
+.review-context {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  border-block: 1px solid var(--line);
+  padding: 0.8rem 0;
+  margin: 8px 0;
+}
+.review-context mark {
+  background: #ffea9f;
+  color: var(--ink);
+}
+.review-context strong {
+  color: var(--muted);
+  font-size: 12px;
+}
+.review-area {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  container-type: inline-size;
+}
+.review-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+.review-area h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.review-area h3 svg,
+.review-area a svg {
+  color: var(--accent);
+}
+.review-resources section,
+.review-note,
+.review-final,
+.reviewed {
+  background: var(--base);
+  padding: 18px;
+  border-radius: 12px;
+  gap: 14px;
+}
+.review-citation,
+.review-idea {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+.review-area .review-citation p {
+  font-size: 12px;
+  margin: 6px 0;
+}
+.review-citation a svg {
+  display: inline;
+}
+.review-citation blockquote {
+  font:
+    16px/1.55 "Source Serif 4",
+    serif;
+  margin: 12px 0;
+  white-space: pre-wrap;
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+.review-idea {
+  gap: 14px;
+}
+.review-idea .review-citation {
+  padding: 0;
+  border: 0;
+}
+.review-idea h4 {
+  font-weight: 650;
+  font-size: 16px;
+}
+.reviewed p {
+  white-space: pre-wrap;
+}
+.review-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  align-items: end;
+  gap: 14px;
+}
+.review-scores dd {
+  font-weight: 650;
+  color: var(--accent);
+}
+.review-area :is(select, textarea, input:not([type="checkbox"])) {
+  width: 100%;
+  min-width: 0;
+}
+.review-area .secondary,
+.review-area .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: normal;
+}
+.review-area .text-button {
+  font-size: 13px;
+  text-align: left;
+}
+.review-area :disabled {
+  cursor: not-allowed;
+}
+.review-area .secondary:disabled {
+  opacity: 0.65;
+}
+@container (min-width:720px) {
+  .review-columns {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+@container (max-width:380px) {
+  .review-resources section,
+  .review-note,
+  .review-final,
+  .reviewed,
+  .review-citation,
+  .review-idea {
+    padding: 12px;
+  }
+  .review-area .choice {
+    align-items: flex-start;
+  }
+}

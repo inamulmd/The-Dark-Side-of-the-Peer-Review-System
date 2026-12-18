@@ -16,7 +16,7 @@ from sqlalchemy import Connection, text
 from app.ai.conflict_detection import policy
 from app.db import transaction
 from app.services.manuscripts import complete
-from app.workers import matching, semantic
+from app.workers import matching, review, semantic
 
 
 def parse(data: bytes, kind: str) -> dict[str, Any]:
@@ -128,9 +128,12 @@ def loop(stop: Event) -> None:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     stop = Event()
     thread = Thread(target=loop, args=(stop,), daemon=True)
+    assistant = Thread(target=review.loop, args=(stop,), daemon=True)
+    assistant.start()
     thread.start()
     try:
         yield
     finally:
         stop.set()
         thread.join(timeout=2)
+        assistant.join(timeout=2)

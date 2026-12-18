@@ -174,6 +174,7 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     shortlist.getByRole("button", { name: "Rank reviewers" }),
   ).toBeDisabled();
   await shortlist.getByRole("button", { name: "Restore defaults" }).click();
+  await shortlist.getByLabel("Show up to").fill("50");
   await shortlist.getByRole("button", { name: "Rank reviewers" }).click();
   await expect(
     shortlist.getByText(actors.reviewerName, { exact: false }).first(),
@@ -292,11 +293,84 @@ test("author submits, administrator routes and editor checks a PDF", async ({
     path: info.outputPath("assignment-mobile.png"),
     fullPage: true,
   });
+  await reviewer.getByText("Open review workspace").click();
+  reviewer.setDefaultTimeout(25000);
+  const draft = reviewer.getByRole("region", { name: "Review workspace" });
+  await draft.getByLabel("Find a passage").fill("ruled table");
+  await draft.getByRole("button", { name: "Search evidence" }).click();
+  const result = draft
+    .locator(".review-citation")
+    .filter({ hasText: "ruled table" })
+    .first();
+  await result.getByText("Highlight on page 1").click();
+  await expect(result.locator("mark")).toContainText("ruled table");
+  const source = result.getByRole("link", { name: "Open page 1" });
+  await expect(source).toHaveAttribute("href", pdf + "#page=1");
+  // Headless Chromium may download the PDF instead of exposing a viewer tab.
+  await source.click();
+  const pageResponse = await reviewer.request.get(
+    (await source.getAttribute("href")) as string,
+  );
+  expect(pageResponse.status()).toBe(200);
+  expect(pageResponse.headers()["content-type"]).toContain("application/pdf");
+  await result.getByText("Add observation about this passage").click();
+  await draft
+    .getByLabel("Observation text")
+    .fill("Please clarify the table labels.");
+  await draft
+    .getByLabel("Summary for authors")
+    .fill("The study presents a compact example.");
+  for (const name of [
+    "Originality",
+    "Methodology",
+    "Technical quality",
+    "Writing clarity",
+    "Significance",
+    "Experimental evaluation",
+    "Reproducibility",
+  ]) {
+    await draft.getByRole("combobox", { name, exact: true }).selectOption("4");
+  }
+  await draft
+    .getByLabel("Recommendation for editor")
+    .selectOption("minor_revision");
+  await expect(
+    draft.getByRole("button", { name: "Submit review" }),
+  ).toBeDisabled();
+  await draft.getByRole("button", { name: "Save draft" }).click();
+  await expect(draft.getByText("Draft saved.")).toBeVisible();
+  expect(
+    await reviewer.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await reviewer.screenshot({
+    path: info.outputPath("review-draft-mobile.png"),
+    fullPage: true,
+  });
+  await reviewer.reload();
+  await reviewer.setViewportSize({ width: 1440, height: 980 });
+  await reviewer.getByText("Open review workspace").click();
+  await expect(draft.getByLabel("Observation text")).toHaveValue(
+    "Please clarify the table labels.",
+  );
+  await expect(draft.getByText("Open page 1")).toBeVisible();
+  await draft.screenshot({ path: info.outputPath("review-draft.png") });
+  await draft.getByLabel("I checked the evidence", { exact: false }).check();
+  await draft.getByRole("button", { name: "Submit review" }).click();
+  await expect(assigned).toHaveCount(0);
+  await checks.getByText("Refresh checks").click();
+  await checks.getByText("View submitted review").click();
+  await expect(
+    checks.getByText("Please clarify the table labels."),
+  ).toBeVisible();
+  await reviewer.getByText("View submitted review").click();
   await reviewer.getByText("Declare a conflict").click();
   await reviewer
     .getByLabel("Conflict details")
     .fill("Prior research collaboration");
-  await reviewer.getByText("Report conflict and release slot").click();
+  await reviewer.getByText("Report conflict and invalidate review").click();
+  await expect(
+    reviewer.getByText("Prior research collaboration"),
+  ).toBeVisible();
   await expect(assigned).toHaveCount(0);
   expect((await reviewer.request.get(pdf!)).status()).toBe(404);
   await checks.getByText("Refresh checks").click();

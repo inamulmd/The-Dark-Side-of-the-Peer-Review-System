@@ -2,6 +2,22 @@
 
 Phase 2 proposal · 16 December 2026 · [Project index](PROJECT_STATUS.md) · [SRS](docs/requirements/SRS.md) · [Schema and ER](docs/architecture/DATA_MODEL.md) · [HTTP contracts](docs/api/V1.md) · [AI specification](docs/architecture/AI.md)
 
+## Phase 8 implementation record · 18 December 2026
+
+[Migration 0007](backend/alembic/versions/0007_reviews.py) attaches a private draft to a unique accepted offer. A scoped database function resolves only the reviewer's active version, submitted document, digest and original extracted sections. Row policies isolate passages, jobs, suggestions, citations and scores. The API also checks the current conflict policy. The handling editor can read a submitted review, including confidential feedback. Authors have no review endpoint in this phase.
+
+### Evidence and context
+
+The [retriever](backend/app/ai/rag/__init__.py) skips front matter and references, maps normalized WordPiece spans back to raw character offsets and prefers sentence ends. The maximum is 192 body tokens with 32 overlapping by default. The 384-dimensional index is partitioned by assignment and fingerprinted by document, encoder and window settings. PostgreSQL ranks up to 20 passages per channel using English full-text rank and cosine. The combined reranking score is the sum of `1 / (60 + rank)` for each channel in which the passage appears. For example, first and third place give `1/61 + 1/63 ≈ 0.03227`. Earlier passage order breaks ties. Overlapping or repeated text is removed before taking four. No trained reranker has been evaluated.
+
+Generation excludes instruction-like passages and requires a keyword hit or cosine of at least 0.18. This cutoff is a trial setting. The [provider](backend/app/integrations/providers/) checks the pinned SHA-256, starts a fresh CPU process and supplies JSON quotations within 1,750 input tokens of a 2,048 token window. At most 240 new tokens are allowed. There are no tools, remote inference requests or cross-review chat history. One grammar-constrained reply selects a passage letter or abstains. Invalid replies are withheld immediately. The [validator](backend/app/ai/rag/validation.py) resolves that letter against the actual context, checks identifiers, offsets, exact text, section, page, section line boxes and hashes. It screens unsupported wording and withholds repeated categories, repeated source chunks and near-identical descriptions. These heuristics cannot detect all contradictions or prompt manipulation. Humans assess support.
+
+### Human control and closure
+
+A [separate worker](backend/app/workers/review.py) claims queued work and rechecks authorization and the input fingerprint before publishing. It releases database locks while the model runs. A stale running lease fails after four minutes. Each assignment allows one outstanding job and at most 28 requests. Trace data records model settings, ranks, selected identifiers, tokens, timing and outcome. Raw prompts stay outside logs. Only validated content enters suggestion history.
+
+[Reviewer actions](backend/app/reviews.py) keep original text and the reviewer's disposition separate. Saving or changing a disposition increments a shared draft revision. Submission requires author-facing text, seven scores, an advisory recommendation and human attestation. A database trigger seals the review, releases capacity, records completion and cancels unfinished jobs. A later conflict invalidates the review and removes completion credit. The paper stays at `Extracted` while editorial quorum and release are pending. The [workspace](frontend/features/review/) highlights the exact extraction span and offers a PDF page link. Boxes refer to section lines, with no pixel-level overlay.
+
 ## Phase 7 implementation record · 17 December 2026
 
 [Migration 0006](backend/alembic/versions/0006_screening.py) extends the existing profile and review workload records. The extracted manuscript stays at `Extracted` while the offer state records invitation progress. Each version can have pending invitations and accepted assignments at the same time. This keeps the original correction, withdrawal and indexing paths intact. Review submission, quorum and editorial decisions remain future transitions.

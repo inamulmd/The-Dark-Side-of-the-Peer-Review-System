@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     nlp_batch_size: int = Field(default=4, ge=1, le=12)
     nlp_max_chunks: int = Field(default=160, ge=1, le=512)
     coauthor_years: int = Field(default=3, ge=1, le=20)
+    review_ai: bool = True
+    review_chunk_tokens: int = Field(default=192, ge=64, le=192)
+    review_overlap: int = Field(default=32, ge=0, le=32)
 
     @property
     def origin(self) -> str:

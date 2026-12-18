@@ -3,6 +3,7 @@ import { Network, RefreshCw, Send } from "lucide-react";
 import { api, message, type Account } from "@/lib/api";
 import { stamp, type Paper } from "@/features/submissions/types";
 import { openOffer, type Offer } from "./invitations";
+import { History } from "@/features/review/history";
 
 type Fact = {
   id?: string;
@@ -572,6 +573,10 @@ export function Screening({
                 : "Review due " + stamp(o.deadline)}
             </p>
             {o.reason && <p>{o.reason}</p>}
+            {o.state === "completed" && <History id={o.id} />}
+            {o.state === "conflict" && o.accepted_at && (
+              <p>Review excluded due to a declared conflict.</p>
+            )}
             {openOffer(o) && (
               <details>
                 <summary>Revoke access</summary>

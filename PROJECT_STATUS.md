@@ -1,8 +1,8 @@
 # PeerLens AI · Project status
 
-**17 December 2026 · Phase 7 conflict checks, invitations and passage comparison.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**18 December 2026 · Phase 8 reviewer workspace and evidence-grounded suggestions.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
-Editors can inspect professional relationship evidence, resolve holds, invite single-blind reviewers and compare manuscript passages with authorized excerpts. Reviewers can accept, decline or report conflicts. Access to the submitted PDF follows the active assignment. Review writing, review assistance and editorial decisions are pending. The [engineering checks](EXPERIMENTS.md) use synthetic material.
+Reviewers can search the assigned PDF, check cited suggestions, add independent notes, score seven criteria and submit an attested review. Editors can inspect submitted feedback and see late conflicts. The optional CPU assistant runs locally. [Synthetic checks](EXPERIMENTS.md) include an example where the quote was correct but the suggested improvement was weak. Editorial decisions and author release remain pending.
 
 Open [PeerLens](http://127.0.0.1:3000) while the local services are running. Use fictional credentials. Verification and recovery links appear in [the development inbox](http://127.0.0.1:18025). See the [README](README.md) for restart and first-admin instructions.
 
@@ -47,7 +47,8 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 5 · NLP and embeddings | Local checks passed | Independent annotations and a rights-cleared research split remain pending. |
 | 6 · Hybrid recommendation | Local ranking checks passed | Independent research judgments and a rights-cleared split are still needed to evaluate relevance. |
 | 7 · Conflict and similarity | Local workflow implemented | Independent judgments, permissioned research corpus, institutional policy review and anonymous derivatives are still needed. |
-| 8–10 · Review and editorial | Pending | Cited suggestions, human submissions, disagreement, revision, decision and explicit release |
+| 8 · Review assistant | Local workflow implemented | Independent evidence support checks, broader retrieval evaluation and testing beyond the Windows CPU trial are pending. |
+| 9–10 · Advanced AI and editorial | Pending | Disagreement, reproducibility, revision, decision and explicit release |
 | 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
 | 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
 
@@ -113,6 +114,18 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Web verification.** Ran `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run test:e2e` and `npm.cmd run build`. Type checks, lint, all three unit tests, all three browser tests and the production build passed. Inspected the conflict path, highlighted passage comparison and 360px reviewer screenshots. Playwright downloaded a report, resolved a hold, sent and accepted an invitation, verified PDF access changed from 200 to 404 on declaration and revoked a source after a correction invalidated the index.
 - **Preview.** Applied `uv run --directory backend --locked alembic upgrade head` in development and verified `0006_screening`. The built sign-in page returned 200, the proxied API reported ready and the signed-out invitation request returned 401. The disposable database and inbox were stopped.
 - **Suggested commit** `Check reviewer conflicts, reserve invitations and compare authorized passages`.
-- **Next task.** Phase 8 adds an assigned reviewer workspace, grounded evidence retrieval, editable suggestions and human review submission.
+
+### Phase 8 · Evidence-grounded review assistant
+
+- **Implementation.** [Migration 0007](backend/alembic/versions/0007_reviews.py), [review API](backend/app/reviews.py), [retrieval and validation](backend/app/ai/rag/), [local provider](backend/app/integrations/providers/), [review worker](backend/app/workers/review.py) and [review workspace](frontend/features/review/) implement private drafts, checked citations, human disposition and attested submission. The existing assignment UI links both reviewers and editors to permitted records. See [API](docs/api/V1.md), [architecture](ARCHITECTURE.md) and [setup](README.md).
+- **Recovery.** An early integration run used a review identifier in the user foreign key of the audit table. Audit entries now retain the actor and store the object identifier in the detail field. The repeated workflow passed. If model setup fails, verify the SHA-256 with `uv run --directory backend --locked python -m app.integrations.providers`. Manual submission needs no generator.
+- **Scope.** Single-blind assignments and synthetic fixtures only. Quote checks cannot verify conclusions. The heuristic screening and CPU performance need a broader evaluation. The [experiment register](EXPERIMENTS.md) records the measured timings and a support failure.
+- **Backend checks.** On the isolated database, upgraded to `0007_reviews`, rolled back to `0006_screening` and upgraded again. In `backend`, ran `uv run --locked ruff check app alembic tests`, `uv run --locked mypy app` and `uv run --locked pytest -q --tb=short`. The 26-test suite passed, including revocation during generation and instruction filtering. A subsequent `uv run --locked pytest -q --tb=short tests/test_review_retrieval.py` passed the added three-page replay case.
+- **Web checks.** In `frontend`, ran `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run test:e2e`. All three unit tests and all three Chromium workflows passed. The browser test verified the exact text highlight, versioned PDF link and PDF response. It saved the review at 360 pixels, reopened it on desktop, submitted to the editor, verified PDF denial and reported a late conflict. Reviewed both screenshots and moved the selected topic description below the dropdown to allow it to wrap.
+- **Test recovery.** The first PDF navigation check waited for a viewer tab in headless Chromium. The revised check verifies the URL, response and highlight. After a local Docker interruption, restored both service pairs, migrated the disposable database again and targeted each scoring control by its accessible name. The clean rerun passed in 3.7 minutes.
+- **Preview.** Verified `0007_reviews` in development and rebuilt the frontend with `npm.cmd run build`. After restarting the loopback servers, sign-in returned 200, the proxied API reported ready and signed-out `GET /api/v1/reviews` returned 401. Stopped only the disposable test database and inbox.
+- **PDF follow-up.** Rebuilt the isolated parser after correcting the title and section labels on a sample PDF. Added a synthetic regression for a banner above a multiline title and separate proposed framework and evaluation sections. All 12 manuscript and review tests passed. Three searches found the intended passages within the top two results. One AI suggestion had a verified citation. The metrics response was withheld, and a replay failed format validation.
+- **Suggested commit** `Let reviewers check cited feedback and submit their own reviews`.
+- **Next task.** Phase 9 adds advanced AI features. Start by defining human judgments for reproducibility and reviewer disagreement before comparing multi-agent analysis with this single-model baseline.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

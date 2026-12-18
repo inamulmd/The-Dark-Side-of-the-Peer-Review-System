@@ -2,6 +2,21 @@
 
 **Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 8 controlled checks · 18 December 2026
+
+Use the isolated [verification setup](README.md) with the CPU encoder. Install the optional Windows model before running `uv run --directory backend --locked pytest -q -s tests/test_reviews.py tests/test_review_guards.py`. These are synthetic engineering checks. The generation test skips on machines without the runtime or weights. No confidential PDF was used.
+
+| Check | Observation |
+|---|---|
+| Source search | For “ruled table” the first fused result contained the expected methods text on page 1 and ranked first for keywords. The references filter returned zero results. |
+| Page ranking | [Three synthetic queries](backend/tests/test_review_retrieval.py) for “solar irradiance”, “measurement error” and “cloud cover” targeted pages 1, 2 and 3. The expected page ranked first in all three searches. Hit@1 was 3/3 and MRR@4 was (1 + 1 + 1)/3 = 1. Replaying each query produced the same ordered passage IDs. These direct keyword matches only exercise the retrieval implementation. |
+| Citation validation | Changed version, digest, page, boxes, offset and forged text failed. The checker refused an out-of-context letter, an unexpected field, an unsupported absence claim and an invalid severity. |
+| Local CPU trial | Verified Qwen2.5 1.5B Instruct Q4_K_M with SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`. The isolated design prompt used 319 total model tokens and 34,384 ms. A separate end-to-end synthetic PDF run used 296 tokens and 16,693 ms inside the model process. Timings include model load and generation, exclude queueing, retrieval and file hashing, and are individual observations. |
+| Human support assessment | In the PDF run, the cited methods passage said four samples per patient. That fact matched. The improvement called for stratification and better balance, for which the passage supplied no evidence of imbalance. It failed to address possible overlap of patients between training and test data. The reviewer replaced the advice with a request for a patient-level split. One checked quotation cannot establish advice quality. |
+| Human workflow | Original feedback survived accept, reject and edit. Only the approved edit entered the sealed review. With generation disabled, search, narrative, seven scores and submission worked. The editor could read the submitted review, and subsequent conflict reporting marked it invalid. |
+
+This exercise supplies no independent labels or comparison with ungrounded generation. The planned support-rate study still requires a permitted set of manuscripts, a frozen rubric, independent judgments of both observation and improvement, abstention counts and paired measurements.
+
 ### Phase 7 controlled checks · 17 December 2026
 
 Run `uv run --directory backend --locked pytest -q tests/test_screening.py` with the [disposable test services](README.md) and pinned encoder. These are engineering checks on synthetic records. They supply no independent conflict labels or plagiarism judgments.

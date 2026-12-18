@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, MailOpen } from "lucide-react";
+import { ReviewPanel } from "@/features/review/workspace";
 import { api, message, type Account } from "@/lib/api";
 import { stamp, documentUrl } from "@/features/submissions/types";
 
@@ -144,6 +145,14 @@ export function Invitations({ me }: { me: Account }) {
                 Open assigned PDF <ExternalLink size={15} />
               </a>
             </div>
+          )}
+          {["accepted", "completed"].includes(o.state) && (
+            <ReviewPanel
+              id={o.id}
+              me={me}
+              completed={o.state === "completed"}
+              refresh={() => setTick((i) => i + 1)}
+            />
           )}
           {openOffer(o) && (
             <details>

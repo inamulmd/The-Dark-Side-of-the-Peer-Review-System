@@ -8,7 +8,7 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 ## What works locally
 
-PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers control their availability and respond to invitations. Review writing and editorial decisions are pending.
+PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can read submitted reviews. Decisions and author release are pending.
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
@@ -105,6 +105,23 @@ After a Phase 6 installation, run `uv sync --directory backend --locked` and `uv
 4. Rank reviewers again after any changes. Select an eligible reviewer, open **Invite this reviewer**, enter a future response time and a later review deadline, and send. Use an additional reviewer or atomically replace an existing reviewer. **Revoke access** closes an offer or assignment. Double-blind invitations are blocked until the platform supports a cleared anonymous copy.
 5. In the recipient's reviewer workspace, open **Review invitations**. Decline, declare a conflict or attest to no known conflict and accept. Only an active assignment opens the submitted PDF. Try **Declare a conflict** after acceptance and verify that the file is no longer accessible. Refresh checks in the editor workspace. Notifications appear in the application. No email invitation is sent.
 
+### Write a review
+
+1. Accept a single-blind invitation, then select **Open review workspace**. Reopening the same assignment restores the saved draft. The editor cannot see work in progress.
+2. Under **Manuscript evidence**, search a phrase and optionally choose a section. **Highlight on page** checks the quote against the extracted page. **Open page** opens the original PDF at the page number in supporting browsers. Use **Add observation about this passage** or write an independent note. Choose an audience for each note.
+3. Optionally select a topic and **Generate suggestion**. Keep writing while the CPU runs. Check both the source and the proposed improvement. Quote verification cannot establish the validity of a criticism. Accepting includes the description and improvement. Editing includes your text. Rejected or pending items stay out of the submitted review.
+4. Complete your summary, seven ratings from 1 to 5 and recommendation. Enter a confidential editor note if needed. **Save draft**, check the included feedback and attest before selecting **Submit review**. Submission locks the review and closes PDF access. The editor can refresh checks and open **View submitted review**. A reviewer can use the same view to report a late conflict and invalidate the review.
+
+#### Optional offline generation on Windows x64
+
+The locked Windows CPython 3.12 environment includes the CPU runtime. With an internet connection, download and verify the [Qwen2.5 1.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) Q4_K_M file once. Allow about 1.12 GB for weights in the ignored `model-cache` directory. This command downloads public weights only.
+
+```powershell
+uv run --directory backend --locked python -m app.integrations.providers
+```
+
+Generation runs locally on explicit request with a 115-second process timeout. Missing weights or runtime leave the human form available. To disable generation, set `REVIEW_AI=false` and restart the API. Search uses the separate MiniLM setup above. A failed generation or insufficient evidence gives no suggestion. Check the source manually and keep writing. Use synthetic manuscripts during development.
+
 ### Compare passages
 
 In **Passage comparison**, provide a short excerpt from a separate work you have permission to store, compare and export. Record the source, section, page and permission. Up to 20 excerpts of 15–2,400 characters each can be used per editor and version. Never paste a confidential paper as a comparison source.
@@ -126,6 +143,8 @@ Use Ctrl+C in each foreground terminal, then `docker compose stop db inbox`. Res
 | `SESSION_HOURS` | 12 hours with server-side revocation |
 | `NLP_BATCH_SIZE` | 4 passages per CPU batch, configurable from 1 to 12 |
 | `NLP_MAX_CHUNKS` | 160 passages per manuscript, configurable from 1 to 512. Results disclose truncation. |
+| `REVIEW_CHUNK_TOKENS` and `REVIEW_OVERLAP` | 192 encoder tokens per review passage (64–192) and 32 overlapping tokens (0–32) within a page and section. |
+| `REVIEW_AI` | Defaults to true. Generation requires the local runtime and verified weights. The model integration test skips when unavailable. |
 | `PEERLENS_TEST=1` | Selects `peerlens_test` on 55433, SMTP 11026, inbox 18026, API 8100 and web 3100 under Playwright |
 | Data | Named development database volume. Test PostgreSQL runs in temporary memory. Both inboxes are local. Redis is reserved for the future `jobs` profile. |
 

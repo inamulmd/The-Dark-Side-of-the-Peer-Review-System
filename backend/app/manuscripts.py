@@ -418,6 +418,20 @@ def status(key: UUID, user: Actor, conn: DB) -> Data:
         ranking = matching.lookup(conn, key=key)
         if ranking is not None:
             return ranking
+        draft = (
+            conn.execute(
+                text("""SELECT id, 'review' AS kind,status,category,assignment_id,
+            trace,created_at,finished_at,error_code FROM review_jobs WHERE id=:id"""),
+                {"id": key},
+            )
+            .mappings()
+            .first()
+        )
+        if draft:
+            from app.ai.rag import source
+
+            source(conn, draft.assignment_id)
+            return dict(draft)
         raise HTTPException(404, "Job not found.")
     return dict(row)
 
@@ -429,6 +443,20 @@ def evidence(key: UUID, user: Actor, conn: DB) -> Data:
         raise HTTPException(409, "No successful result for this job.")
     if job["kind"] == "recommend":
         return matching.report(conn, job)
+    if job["kind"] == "review":
+        row = conn.execute(
+            text("""SELECT s.id,s.original,s.disposition,s.edited_text,e.citation
+              FROM review_suggestions s JOIN review_evidence e ON s.id=e.suggestion_id
+              WHERE s.job_id=:id"""),
+            {"id": key},
+        ).one()
+        return {
+            "id": row.id,
+            **row.original,
+            "disposition": row.disposition,
+            "edited_text": row.edited_text,
+            "evidence": [row.citation],
+        }
     if job["kind"] in ("analyze", "profile"):
         return job
     if job["kind"] == "validate":
