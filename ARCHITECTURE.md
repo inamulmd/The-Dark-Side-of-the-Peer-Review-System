@@ -1,5 +1,15 @@
 # PeerLens AI · System design
 
+### Phase 11 implementation · 19 December 2026
+
+**Evaluation boundary.** The [offline runner](research/experiments/phase11/README.md) imports application algorithms and their pinned model contracts. The default suite uses controlled inputs. The optional job probe creates test accounts and synthetic PDFs against the disposable PostgreSQL instance. The optional HTTP benchmark sends only unauthenticated local health requests. No production manuscript export or new web route is required.
+
+**Independent data.** Private ranking inputs stay in the ignored dataset directory. The operator supplies historical training profiles and separate validation and test panels. Validation checks the chronology, family and reviewer boundaries. A digest freezes the supplied file before evaluation. Ground truth is separate from eligibility flags and never contributes to the ranking score. Incomplete pools have suppressed relevance estimates. D versus C uses paired panel means and a seeded panel bootstrap when at least ten panels contribute. Human annotations must match the review cache fingerprint. Identity checks, rights clearance and assessor independence still require human oversight.
+
+**Run artifacts.** Every run writes measured rows, a self-contained HTML view, CSV tables, model contracts and hashes under ignored local results. Verification checks each file against the manifest and compares deterministic predictions separately from timing and model generation. The manifest includes source hashes so a local working tree can be distinguished from its base commit. Keep results private because a panel run can contain candidate identifiers and reviewer workload.
+
+**Consistent manuscript reads.** A worker can commit extraction while a browser poll is reading the manuscript. Previously two queries could return an old manuscript state with a terminal job, stopping the poll. A lateral join now reads both in one PostgreSQL statement. Writers acquire the manuscript lock first, then read the updated snapshot. An integration test commits a worker result on another connection between the initial read and the next request.
+
 ### Phase 10 implementation · 18 December 2026
 
 **Review identity.** Each round uses a mode chosen at screening. Single-blind reviewers receive the submitted PDF. Open review also requires explicit consent to display the reviewer's name on released comments. Double-blind invitations require a separate, editor-approved summary and PDF. The editor checks suggested redactions, edits the text, previews the generated document and confirms the digest for that exact pair. ReportLab creates a new text-only file. The invitation has a generic title. Guarded PostgreSQL functions return the approved PDF and text to an eligible reviewer for reading, retrieval and suggestions. Original storage remains private. Review access ends when the assignment closes.

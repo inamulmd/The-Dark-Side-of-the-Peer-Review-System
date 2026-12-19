@@ -12,6 +12,12 @@ PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inb
 
 **Development only.** Use fictional data. Anyone with access to the local Mailpit dashboard can read its verification and reset links. Loopback HTTP and the shared development mailbox are unsuitable for confidential submissions or public deployment.
 
+### Phase 11 · See evaluation results
+
+After first-time setup, open PowerShell in the project root and run `uv run --directory backend --locked python ../research/experiments/phase11/run.py check`. Open the printed HTML report in a browser. This basic check uses synthetic examples and the local encoder. It does not require an account or a submitted manuscript.
+
+See [evaluation commands](research/experiments/phase11/README.md) for timing, three local review modes, independent ranking panels and replay verification. The [experiment register](EXPERIMENTS.md) records observed results and limitations.
+
 ## First run on Windows
 
 Use Docker Desktop with Linux containers, Git, uv and Node 22 with npm. From the repository root in PowerShell, verify the tools and create the environment once. The script generates random database credentials and preserves an existing `.env`. Keep the file private. The Compose database volume survives restarts and uses the original passwords.

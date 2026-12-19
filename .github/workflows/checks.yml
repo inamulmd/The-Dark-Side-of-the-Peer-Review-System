@@ -43,6 +43,14 @@ jobs:
           uv run alembic downgrade base
           uv run alembic upgrade head
           uv run pytest -q
+      - name: Check Phase 11 metrics, access boundaries and replay
+        working-directory: backend
+        run: |
+          suite=../research/experiments/phase11
+          uv run --locked ruff check "$suite"
+          uv run --locked ruff format --check "$suite"
+          uv run --locked pytest -q "$suite/test_phase11.py" "$suite/jobs.py"
+          uv run --locked python "$suite/run.py" check
       - name: Web checks
         working-directory: frontend
         run: |

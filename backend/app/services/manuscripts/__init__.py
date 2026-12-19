@@ -26,15 +26,23 @@ PAPER_FIELDS = """
 
 
 def paper(conn: Connection, key: UUID, *, lock: bool = False) -> dict[str, Any]:
+    # Lock first on writes so a waiter reads fresh job state after the prior writer commits.
+    if lock:
+        conn.execute(text("SELECT id FROM manuscripts WHERE id=:id FOR UPDATE"), {"id": key})
+    # A worker can finish between two SELECTs. Read paper and job in the same snapshot.
     row = (
         conn.execute(
-            text(
-                PAPER_FIELDS
-                + """
-        WHERE m.id=:id ORDER BY v.number DESC LIMIT 1
-    """
-                + (" FOR UPDATE OF m" if lock else "")
-            ),
+            text(f"""
+            SELECT current_paper.*, row_to_json(j) AS job FROM (
+                {PAPER_FIELDS}
+                WHERE m.id=:id ORDER BY v.number DESC LIMIT 1
+            ) current_paper
+            LEFT JOIN LATERAL (
+                SELECT {JOB_FIELDS} FROM pdf_jobs WHERE version_id=current_paper.version_id
+                  AND (acting_role()='author' OR kind='extract')
+                ORDER BY created_at DESC LIMIT 1
+            ) j ON true
+            """),
             {"id": key},
         )
         .mappings()
@@ -42,21 +50,7 @@ def paper(conn: Connection, key: UUID, *, lock: bool = False) -> dict[str, Any]:
     )
     if not row:
         raise HTTPException(404, "Manuscript not found.")
-    result = dict(row)
-    job = (
-        conn.execute(
-            text(f"""
-        SELECT {JOB_FIELDS} FROM pdf_jobs WHERE version_id=:v
-        AND (acting_role()='author' OR kind='extract')
-        ORDER BY created_at DESC LIMIT 1
-    """),
-            {"v": row.version_id},
-        )
-        .mappings()
-        .first()
-    )
-    result["job"] = dict(job) if job else None
-    return result
+    return dict(row)
 
 
 def record(conn: Connection, item: dict[str, Any], kind: str, state: str | None = None) -> None:

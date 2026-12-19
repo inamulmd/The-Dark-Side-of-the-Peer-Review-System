@@ -2,18 +2,20 @@
 
 import io
 import subprocess
+from uuid import UUID
 
 import pytest
 from PIL import Image
 from reportlab.lib.pdfencrypt import StandardEncryption
 from reportlab.pdfgen.canvas import Canvas
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from test_identity import ROOT, account, fresh
 from test_identity import mailbox as mailbox
 
 from app.ai.document_processing.extract import run
 from app.config import settings
 from app.db import bind_actor, transaction
+from app.services.manuscripts import paper
 from app.workers import pdf
 
 LIB = ROOT + "/manuscripts"
@@ -344,3 +346,23 @@ def test_upload_guards_and_recovery(mailbox, monkeypatch):
             conn.scalar(text("SELECT count(pending) FROM pdf_jobs WHERE version_id=:v"), {"v": v})
             == 0
         )
+
+
+def test_pdf_status_consistent_during_worker_commit(mailbox):
+    author, me = account(mailbox)
+    url, version = create(author, me)
+    assert upload(author, url, version, fixture_pdf()).status_code == 202
+    with transaction() as conn:
+        bind_actor(conn, me["id"], "author")
+
+        # Commit in a different connection immediately after the manuscript SELECT.
+        # A second job query under READ COMMITTED would now see a different state.
+        @event.listens_for(conn, "after_cursor_execute", once=True)
+        def finish(*_):
+            assert pdf.run_once()
+
+        item = paper(conn, UUID(url.split("/")[-1]))
+        assert item["document_id"] is None
+        assert item["job"]["status"] == "queued"
+    current = author.get(url).json()
+    assert current["document_id"] and current["job"]["status"] == "succeeded"

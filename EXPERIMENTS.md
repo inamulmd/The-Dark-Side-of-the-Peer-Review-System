@@ -1,6 +1,34 @@
 # PeerLens AI · Experiment register
 
-**Prospective protocol · no research runs or results.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
+**Controlled software measurements · independent research study pending.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
+
+### Phase 11 · 19 December 2026
+
+The [reproduction guide](research/experiments/phase11/README.md) defines each input, metric and limitation. Run `20261219T063035443819Z` used the four original ranking probes and separate controlled examples for the other tasks. The review cache contains six local Qwen outputs from 18 December. The job cache contains three disposable database runs. Both are identified by hash in the manifest. The deterministic ranking, conflict, matching and domain data matched replay `20261219T062842993681Z` with digest `5034d508b4cf5b6bbf541ea9249c75217a154303040dc39a7484a7ed020e0cf6`. No submitted paper or independent grade was used.
+
+| Task | Measured result | Interpretation |
+|---|---|---|
+| E1 · Four cases and ten profiles | Each of A–D filled eight seats with zero overloads. Population utilization SD was 0.316 for A and 0.387 for B, C and D. | No evidence of a D advantage over C on dispersion here. Missing independent grades and conflict labels preclude relevance, violation rates and confidence intervals. Some profile fields are constant or absent. |
+| E2 · Eleven policy cases | Direct rules alerted on six of seven positives. Graph screening alerted on seven. Both blocked the two confirmed cases and left the indirect case unblocked. | The additional alert was a shared collaborator. Case construction exercises the rule explicitly. |
+| E3 · 48 passage pairs | N-grams and TF-IDF each matched 8/12 positives. Semantic and hybrid each matched 11/12. All four methods flagged 0/36 unrelated pairs. All four attributed quotations were recognized by the hybrid check. | The library catalogue paraphrase was missed even by the semantic arm. No basis for classifying misconduct. |
+| E4 · Two questions per arm | All six displayed citations matched source text. Direct prompting cited the intended passage 0/2 times, retrieval 2/2 and the team 2/2. Mean total tokens were 296.5, 281 and 478. Mean elapsed times were 22.47, 27.83 and 42.94 seconds. | Both targets followed the direct arm's four-passage cutoff. The team adds a verifier call. This position-sensitive smoke test cannot establish review quality. Human usefulness, relevance and substantive support remain unscored. |
+| E5 · Eight English examples | Exact label-set accuracy was 5/8 for keyword rules and 8/8 for TF-IDF and prototypes. Macro F1 over nine supported classes was 0.667, 1.000 and 1.000. | Literal keywords missed software engineering and databases and only partly matched the mixed case. Taxonomy wording overlaps the examples. These are synthetic checks only. |
+
+**E6 · Local timing.** Windows CPU, 12 logical processors, MiniLM ONNX with two intra-op threads and one inter-op thread. Peak runner memory was 281.8 MiB excluding children and services. The first embedding including load took 1,352 ms. The machine also ran regression tests, so these observations reflect shared resources. Request concurrency refers to the health endpoint only.
+
+| Operation | Samples | Median ms | p95 ms |
+|---|---:|---:|---:|
+| One warm embedding | 30 | 11.4 | 13.9 |
+| Four ranking methods together | 30 | 136.2 | 593.2 |
+| Local health, 1 client | 30 | 16.6 | 39.3 |
+| Local health, 5 clients | 30 | 39.1 | 53.9 |
+| Local health, 10 clients | 30 | 82.1 | 189.3 |
+| One page including sandbox startup | 3 | 1,669.2 | 1,677.6 |
+| Semantic job including enqueue and fetch | 3 | 257.7 | 1,888.2 |
+
+All 90 timed health requests succeeded. A valid extraction after invalid input took 1,750 ms. Repeating each index request returned the original job ID. For three samples p95 equals the maximum. The worker test dispatches immediately and includes one cold start. It cannot estimate production queue wait.
+
+**Responsible AI and failures.** Six citation checks passed, including rejection of another version, a changed quotation, an unknown chunk, an incorrect page and an embedded instruction. The reviewer still needs to decide whether the feedback follows from the evidence. The first browser run exposed a stale processing state. After the single-snapshot fix, all four workflows passed. This suite does not measure population fairness, anonymity on real manuscripts, publication outcomes or recovery from a full infrastructure outage.
 
 ### Phase 10 controlled checks · 18 December 2026
 
@@ -191,6 +219,6 @@ Use the same de-identified review pairs with and without the criterion display. 
 
 ## Reproducibility deliverables for Phase 11
 
-Planned CLI flow under `research/experiments/` is validate manifest → freeze split → run variants → evaluate → render. Each run produces `manifest.json`, restricted predictions, `metrics.csv`, `errors.csv`, a coverage table and derived figures. Export ranking comparisons, workload versus relevance, feature ablations, conflict confusion matrices, retrieval support versus cost and latency percentiles directly from measured rows. No manual filling. Suppress unavailable measures and display reasons.
+The [implemented CLI](research/experiments/phase11/README.md) validates the supplied panel assignments, freezes the input digest, runs the methods and generates tables and charts from measured rows. Each output directory contains the manifest, restricted predictions, split, metrics, error cases, coverage, denominators, eligibility, workload, confusion counts and HTML report. Unavailable measures remain blank. Research comparisons of workload versus independent relevance and usefulness versus cost require human labels.
 
 Replay on a clean environment using locked dependencies and an authorized copy of the same snapshot. Compare ordered IDs and deterministic metrics within 1e−6, log hardware variation, and report generation variability separately. Validate metrics with hand-computed small fixtures, no-positive cases, ties and incomplete judgments before using study data. Register actual runs here only after checksums and logs exist.

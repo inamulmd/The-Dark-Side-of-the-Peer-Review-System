@@ -1,6 +1,8 @@
 # PeerLens AI · Project status
 
-**18 December 2026 · Phase 10 editorial workflow.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**19 December 2026 · Phase 11 evaluation and testing.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+
+Run the [evaluation suite](research/experiments/phase11/README.md) to generate a local report from controlled examples. [Measured results and failure analysis](EXPERIMENTS.md) cover six tasks. The independent study still needs a rights-cleared snapshot and human judgments.
 
 Editors can approve a separate copy for double-blind review, invite reviewers, inspect submitted reports, record a private decision and choose what to release. Authors can download the decision, reply to each shared comment and submit a revised PDF. The editor overview shows progress across assigned papers. [Synthetic checks](EXPERIMENTS.md) cover access boundaries and late conflicts.
 
@@ -50,7 +52,7 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 8 · Review assistant | Local workflow implemented | Independent evidence support checks, broader retrieval evaluation and testing beyond the Windows CPU trial are pending. |
 | 9 · Advanced AI | Local workflow implemented | Independent reporting and concern labels, threshold calibration and a controlled single versus team study remain pending. |
 | 10 · Editorial | Local workflow implemented | Double-blind text copies require human inspection. Review thresholds and archiving policy need institutional validation. |
-| 11 · Evaluation | Pending | Measured runs, uncertainty, failure analysis, system tests and reproducible plots |
+| 11 · Evaluation | Local evaluation implemented | Synthetic runs, regression tests, benchmark and replay checks. Independent relevance, usefulness, fairness and real-world reliability estimates remain open. |
 | 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
 
 ## Open risks and next actions
@@ -149,5 +151,15 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Limits.** Text reconstruction can lose figures, equations and layout. A person must check anonymity and scientific completeness. The pilot allows revision after one valid review and requires two independent reviews for acceptance or rejection. Archiving is manual.
 - **Suggested commit** `Let editors approve anonymous copies and release decisions to authors`.
 - **Next task.** Phase 11 covers evaluation, baseline comparisons, benchmarks and failure analysis. Begin with rights-cleared examples and independent judgments.
+
+### Phase 11 · Evaluation and testing
+
+- **Objective.** Make all six experiment families reproducible and expose failures while distinguishing controlled checks from research evidence.
+- **Implementation.** Added the offline suite, metric tests, study validation, timing probes and HTML/CSV reporting under `research/experiments/phase11`. Updated `.github/workflows/checks.yml` to run the metric tests, job test and default checks. Results are local and ignored. No new runtime dependencies or migrations.
+- **Regression.** Chromium caught a completed extraction that still displayed Processing. Changed `backend/app/services/manuscripts/__init__.py` to retrieve the manuscript and PDF job in one statement. Added a worker-commit regression in `backend/tests/test_manuscripts.py`.
+- **Verification.** Ran the [suite commands](research/experiments/phase11/README.md) including `review`, `check --reviews --bench --api --jobs` and `verify`. All 36 backend tests passed after the fix, including the worker-commit regression. Nine evaluation tests and the separate indexing job check also passed. All three frontend unit tests and all four Playwright workflows passed. Checked the report's section links and screen widths at 390 and 1240 px. Ruff and mypy passed. The [register](EXPERIMENTS.md) records the two matching replay runs, controlled outcomes and omissions.
+- **Limits.** The sample is small and constructed. No independent grades were available. The failure cases describe this run only. The optional review comparison uses a local retrieval approximation. Shared CPU timings cannot establish deployment capacity.
+- **Suggested commit** `Add reproducible evaluation reports and keep PDF status consistent during processing`.
+- **Next task.** Phase 12 covers delivery, demonstration and documentation. Keep research claims tied to available evidence.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).
