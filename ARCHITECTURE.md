@@ -1,5 +1,13 @@
 # PeerLens AI · System design
 
+### Phase 12 delivery · 20 December 2026
+
+**One host for the demonstration.** The [preview script](infrastructure/scripts/preview.ps1) runs the built Next.js application and Uvicorn as loopback processes on Windows. Compose runs persistent PostgreSQL with pgvector and a local inbox. The build profile produces the parser image. Only the worker starts individual restricted parser jobs. No Docker socket is mounted into a web container. The preview tests both API readiness and proxy routing before advertising the login page.
+
+**Isolation and recovery.** The [release rehearsal](backend/tests/rehearsal.py) uses temporary PostgreSQL, scripted roles, generated documents and the local encoder and generator. The [restore drill](infrastructure/scripts/restore-check.ps1) is restricted to the test service and a unique empty database. It compares complete rows in seven tables. Production recovery, inbox privacy and external hosting are outside this demonstration.
+
+**Release boundary.** A successful main workflow packages tracked project sources and academic files, a revision identifier and checksum. Deployment remains manual. Local environment files, submissions, caches, reports containing run identifiers and database dumps stay outside the tracked package. See the [operator guide](docs/DEPLOYMENT.md).
+
 ### Phase 11 implementation · 19 December 2026
 
 **Evaluation boundary.** The [offline runner](research/experiments/phase11/README.md) imports application algorithms and their pinned model contracts. The default suite uses controlled inputs. The optional job probe creates test accounts and synthetic PDFs against the disposable PostgreSQL instance. The optional HTTP benchmark sends only unauthenticated local health requests. No production manuscript export or new web route is required.

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PeerLens AI · B.Tech project report</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}
+body{margin:0;background:#e2e9ed;color:#16283b;font:12pt/1.43 'Times New Roman',serif}
+section{position:relative;background:white;width:210mm;height:296.8mm;margin:14px auto;padding:24mm 24mm 23mm;break-after:page}
+section:last-child{break-after:auto}header,footer{position:absolute;left:24mm;right:24mm;display:flex;justify-content:space-between;font:9pt Arial;color:#26506b}
+header{top:13mm;border-bottom:1px solid #aec3cd;padding-bottom:3mm}footer{bottom:12mm;border-top:1px solid #aec3cd;padding-top:2.5mm}
+h1,h2,h3{font-family:Arial,sans-serif;line-height:1.13;color:#103459;margin:0 0 15pt}
+h1{font-size:24pt;letter-spacing:-.6pt}h2{font-size:14pt;color:#0d6565;margin:14pt 0 6pt}
+p{margin:0 0 8pt}a{color:#125976;text-decoration:none}small,figcaption{font:10pt/1.4 Arial;color:#29536b}
+table{border-collapse:collapse;width:100%;font:10.5pt/1.37 Arial;margin:9pt 0 12pt}th,td{text-align:left;vertical-align:top;padding:6pt 6pt;border-bottom:1px solid #bed0da}th{background:#e6eff3;color:#0e435a}td:first-child{font-weight:bold;color:#163e5a}
+pre{font:10.5pt/1.48 Consolas,monospace;white-space:pre-wrap;background:#edf4f5;padding:12pt}
+figure{margin:12pt 0}figcaption{margin-top:6pt}.lead{font-size:15pt;line-height:1.34;color:#215977}
+.hero{margin:29mm 0 18mm;border-top:4px solid #106f74;padding-top:8mm}.hero h1{font-size:28pt;margin:8mm 0}
+.sign{margin-top:20mm;line-height:3}.chart{display:grid;grid-template-columns:116px 1fr 60px;gap:9px;align-items:center;font:11pt Arial}
+.chart b{display:block;background:#16726d;height:13px}.chart i{background:#e6eef1}.chart strong{font-size:10pt;text-align:right}
+.toc{display:flex;justify-content:space-between;border-bottom:1px dotted #bacad1;padding:3pt 0}
+.refs p{font-size:11pt;margin-bottom:9pt;padding-left:18pt;text-indent:-18pt}
+.flow{background:#f2f6f7;text-align:center;padding:10pt;font:11pt/1.7 Arial}.flow b{color:#105866}.flow span{display:inline-block;background:white;padding:3pt 9pt;border:1px solid #7296a5;margin:3pt}
+.flow .oval{border-radius:50%;padding:6pt 15pt}.eq{padding:8pt 10pt;border-left:3pt solid #16726d;background:#f2f6f7;font:italic 13pt/1.6 Georgia}
+@media print{body{background:white}section{margin:0}}
+@media screen and (max-width:800px){pre{overflow-wrap:anywhere}section{width:100%;height:auto;margin:0 0 10px;padding:18mm 5vw}header,footer{left:5vw;right:5vw}header{top:5mm}footer{bottom:5mm}.hero h1{font-size:22pt}table{font-size:9pt}td,th{padding:4pt}}
+#p9 .flow,#p10 .flow{padding:5pt;line-height:1.35;font-size:10.5pt}#p9 .flow span,#p10 .flow span{margin:1pt;padding:2pt 6pt}#p9 figure,#p10 figure{margin:7pt 0}#p13 pre{font:10pt/1.3 Consolas,monospace;padding:8pt}</style>
+<body>
+<section id="p1"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main>
+<div class="hero"><small>B.TECH FINAL-YEAR MAJOR PROJECT &nbsp; / &nbsp; DECEMBER 2026</small><h1>Explainable Reviewer Recommendation Under Conflict and Workload Constraints for Human-Led Academic Peer Review</h1><div class="lead">PeerLens AI</div></div>
+<h2>Md Inamul Haque</h2>
+<p>Haldia Institute of Technology</p>
+<br><br><br>
+<small>Project report &nbsp; · &nbsp; Local demonstration edition<br>Controlled software evaluation, 19–20 December 2026</small></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>1 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p2"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>Certificate</h1>
+<p class="lead">Unsigned template for institutional review</p>
+<p>This is to certify that Md Inamul Haque, registration number __________________, has carried out the project <i>Explainable Reviewer Recommendation Under Conflict and Workload Constraints for Human-Led Academic Peer Review</i> under the supervision of the undersigned in partial fulfilment of the requirements for the Bachelor of Technology degree at Haldia Institute of Technology.</p>
+<p class="sign">Department ___________________________________________<br>Academic session _______________________________________<br>Supervisor’s name and designation _________________________<br>Signature and date _____________________________________<br>Head of department ____________________________________<br>Signature and date _____________________________________</p>
+<small>Valid only after verification and signature by the appropriate officials.</small></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>2 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p3"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>Declaration</h1>
+<p class="lead">Draft for the student to review and sign</p>
+<p>I, Md Inamul Haque, declare that the work submitted under the title <i>Explainable Reviewer Recommendation Under Conflict and Workload Constraints for Human-Led Academic Peer Review</i> accurately describes my contribution and acknowledges the sources, software, models and assistance used in its preparation. I have distinguished controlled engineering tests from independent empirical findings.</p>
+<p>I will include a record of any external contributions and AI-assisted development, writing and editing in accordance with the institution’s requirements.</p>
+<p class="sign">Registration number ____________________________________<br>Place and date _________________________________________<br>Student’s signature _____________________________________</p>
+<h2>Acknowledgement</h2>
+<p>I acknowledge the open-source communities whose software made it possible to build and evaluate PeerLens locally. I also acknowledge the researchers whose published work on reviewer assignment, sentence representations and evidence attribution informed this project.</p>
+<small>Review the declaration, add the contribution record and confirm the required institutional wording before signing.</small></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>3 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p4"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>Abstract</h1>
+<p>Editors must identify subject expertise while observing conflicts of interest and workload limits. A paper may closely resemble a reviewer’s publications even when the reviewer is an author or has no free capacity. PeerLens AI separates these eligibility decisions from the calculation of a recommendation score.</p>
+<p>A local web application records submission versions, extracts searchable evidence and presents four ranking methods. A hybrid method combines semantic similarity, keyword coverage, verified publications, availability and a smoothed completion history. Each contribution remains visible to the editor. Assigned reviewers may inspect a quotation, edit a suggestion or write their own report. The handling editor controls both the decision and its release.</p>
+<p>In a controlled simulation with four manuscripts and ten profiles, each method filled eight positions without overload. The hybrid and semantic methods had equal workload dispersion. An indirect relationship rule identified one additional alert in eleven constructed cases. A hybrid passage matcher located eleven of twelve related pairs and flagged none of thirty-six unrelated pairs. Retrieval reached the intended passage for both test questions, although the placement of those passages disadvantaged the direct baseline.</p>
+<p>An automated two-round rehearsal exercised the path from author registration to release of an acceptance. A separate restore check compared seven tables. These results establish that the implemented components can work together in a local setting. Independent relevance judgments and broader institutional testing remain necessary to estimate recommendation quality and practical benefit.</p>
+<h2>Keywords</h2>
+<p>Peer review, reviewer recommendation, conflict screening, information retrieval, workload allocation, explainability, human oversight.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>4 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p5"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>Contents</h1>
+<a class="toc" href="#p1"><span>Title page</span><b>1</b></a>
+<a class="toc" href="#p2"><span>Certificate</span><b>2</b></a>
+<a class="toc" href="#p3"><span>Declaration</span><b>3</b></a>
+<a class="toc" href="#p4"><span>Abstract</span><b>4</b></a>
+<a class="toc" href="#p5"><span>Contents</span><b>5</b></a>
+<a class="toc" href="#p6"><span>1   Editorial problem</span><b>6</b></a>
+<a class="toc" href="#p7"><span>2   Prior work and questions</span><b>7</b></a>
+<a class="toc" href="#p8"><span>3   Requirements and feasibility</span><b>8</b></a>
+<a class="toc" href="#p9"><span>4   Architecture and data flow</span><b>9</b></a>
+<a class="toc" href="#p10"><span>5   Workflow and interactions</span><b>10</b></a>
+<a class="toc" href="#p11"><span>6   Data model and modules</span><b>11</b></a>
+<a class="toc" href="#p12"><span>7   Scoring eligible reviewers</span><b>12</b></a>
+<a class="toc" href="#p13"><span>8   Algorithms and implementation</span><b>13</b></a>
+<a class="toc" href="#p14"><span>9   Evaluation design</span><b>14</b></a>
+<a class="toc" href="#p15"><span>10   Comparative results</span><b>15</b></a>
+<a class="toc" href="#p16"><span>11   Evidence and performance</span><b>16</b></a>
+<a class="toc" href="#p17"><span>12   System testing</span><b>17</b></a>
+<a class="toc" href="#p18"><span>13   Interpretation and ethics</span><b>18</b></a>
+<a class="toc" href="#p19"><span>14   Conclusion and references</span><b>19</b></a>
+<a class="toc" href="#p20"><span>Appendices</span><b>20</b></a>
+<h2>List of figures</h2>
+<p>1 Use cases (p. 8) · 2 Architecture and 3–4 Data flows (p. 9) · 5–6 Activities and 7–8 Sequences (p. 10) · 9 Classes and 10 Entity relationships (p. 11) · 11 Conflict alerts and 12 Passage matching (p. 15).</p>
+<h2>List of tables</h2>
+<p>1 Requirements (p. 8) · 2 Storage (p. 11) · 3 Score terms (p. 12) · 4 Workload (p. 15) · 5 Generation and 6 Timings (p. 16) · 7 Recovery (p. 17) · 8 Demonstration trace (p. 20).</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>5 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p6"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>1   Editorial problem</h1>
+<h2>Introduction and background</h2>
+<p>Peer review places two demands on the handling editor. The editor must find someone who understands the method in a paper and justify why that person may review it. For example, a specialist who developed a closely related method may have recently worked with an author. Ranking by text similarity alone can put this specialist first.</p>
+<h2>Problem statement</h2>
+<p>For a submitted version, produce a shortlist from a directory with incomplete expertise records, finite reviewer capacities and recorded relationships. Every invitation must have a current eligibility check. The editor must be able to trace the score to its inputs, withhold an invitation and revisit an earlier decision after a revision.</p>
+<h2>Motivation and existing practice</h2>
+<p>A manual process can combine a keyword search, a spreadsheet of open reviews and separate correspondence about conflicts. An editor can reason about an unusual case, but late changes in the spreadsheet may leave an earlier shortlist out of date. The practical cost is the need to reconcile records before each invitation.</p>
+<p>PeerLens treats this coordination problem as a sequence of recorded actions. A frozen submission supplies the content. The directory supplies expertise and capacity. A new invitation checks current restrictions even when the editor is looking at an older ranking. The author later receives only the material the editor releases.</p>
+<h2>Scope</h2>
+<p>The prototype models one editorial office. It supports a human decision for each reviewed version. It does not determine scientific truth, verify every relationship in the world or guarantee that an anonymized manuscript cannot identify its authors.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>6 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p7"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>2   Prior work and questions</h1>
+<h2>Literature review</h2>
+<p>PeerReview4All studies assignment quality for the least well-served paper [1]. A high average score can hide a paper with a weak panel. PeerLens addresses a narrower operational task by recommending reviewers for an editor to invite. It does not implement the global assignment guarantee in [1].</p>
+<p>Sentence-BERT supports reusable text representations for similarity search [2]. SPECTER adds a scientific citation signal [3]. The prototype uses a small sentence encoder suited to local CPU execution. An independent reviewer-assignment dataset [4] illustrates the difference between a proxy score and a relevance judgment.</p>
+<p>Retrieval-augmented generation places retrieved material in the generator’s context [5]. Citation evaluation [6] and work on grounded scientific critiques [7] motivate two distinct checks. The software can verify a quotation against a source, while the reviewer must judge whether the proposed criticism follows.</p>
+<h2>Research gap and objectives</h2>
+<p>The engineering question is how to preserve a traceable link from eligibility and expertise to a human invitation, private review and controlled release. The study objective is to compare alternatives under common inputs and record cases where the additional machinery does not help.</p>
+<h2>Research questions</h2>
+<b>RQ1.</b> Does the hybrid method improve independently judged top-five relevance over semantic similarity without worsening workload dispersion?
+<b>RQ2.</b> Which additional relationships does graph screening bring to an editor’s attention, and which findings justify a block?
+<b>RQ3.</b> Does retrieval improve access to the intended passage, and what time and token costs accompany a second model call?
+<p>The first question remains open. The latter two receive controlled tests with explicit denominators.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>7 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p8"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>3   Requirements and feasibility</h1>
+<h2>Proposed system</h2>
+<p>Each role sees only the actions appropriate to its current workspace. Granting a role does not remove the obligation to check a particular paper, assignment and version. The use cases below describe the main paths through a single installation.</p>
+<figure><div class="flow"><b>Author</b> ── <span class="oval">Submit version</span> <span class="oval">Read release</span><br><b>Administrator</b> ── <span class="oval">Grant role</span> <span class="oval">Route ID</span><br><b>Editor</b> ── <span class="oval">Screen and invite</span> <span class="oval">Decide and release</span><br><b>Reviewer</b> ── <span class="oval">Attest and accept</span> <span class="oval">Submit report</span></div><figcaption>Fig. 1 &nbsp; Use-case diagram. Each row connects an actor with permitted actions.</figcaption></figure>
+<h2>Functional and non-functional requirements</h2>
+<table><tr><th>Requirement</th><th>Acceptance observation</th></tr><tr><td>Submission integrity</td><td>A revision creates a new version. The first PDF remains distinct.</td></tr><tr><td>Evidence traceability</td><td>A job result names its input version. A quotation can be compared with an authorized passage.</td></tr><tr><td>Confidentiality</td><td>A private decision remains unavailable to the author until release.</td></tr><tr><td>Reliability</td><td>Repeated indexing of the same input returns the recorded job. Recovery preserves the selected records.</td></tr></table>
+<small>Table 1 &nbsp; Selected requirements and observable checks</small>
+<h2>Feasibility</h2>
+<p>A Windows computer with Linux containers, CPU inference and adequate memory for the model can host the demonstration. The software uses Node.js 22, Python 3.12 via uv and PostgreSQL 16. The local encoder needs about 91 MB of downloads and the optional generator about 1.12 GB, in addition to application and Docker storage. The study did not establish minimum RAM or a production throughput target.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>8 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p9"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>4   Architecture and data flow</h1>
+<h2>Deployment structure</h2>
+<figure><div class="flow"><span>Browser</span> ⇄ <span>Next.js on 3000</span> ⇄ <span>FastAPI on 8000</span><br><b>Authorized commands and job records</b> ↕<br><span>PostgreSQL + pgvector</span> ⇄ <span>Local workers</span><br><span>Isolated PDF process</span> &nbsp; <span>MiniLM</span> &nbsp; <span>Optional Qwen</span></div><figcaption>Fig. 2 &nbsp; Local architecture. Workers execute document and model tasks.</figcaption></figure>
+<p>Next.js serves the role-specific interface and proxies API requests from the same browser origin. FastAPI validates commands. PostgreSQL transactions and row policies protect shared records. Keeping vectors close to the version records avoids transferring manuscripts to a hosted vector service.</p>
+<figure><div class="flow"><span>Author</span> → PDF and metadata → <span>PeerLens</span> → release → <span>Author</span><br><span>Editor</span> ⇄ checks, panel and decision ⇄ <span>PeerLens</span><br><span>Reviewer</span> ⇄ permitted copy and report ⇄ <span>PeerLens</span></div><figcaption>Fig. 3 &nbsp; Context data flow. The editor determines the contents of a release.</figcaption></figure>
+<figure><div class="flow">PDF → <span>1 Validate and freeze</span> → D1 Versions and documents<br>D1 → <span>2 Extract and index</span> → D2 Sections and vectors<br>D2 + directory → <span>3 Screen and rank</span> → D3 Candidate evidence<br>D3 + editor selection → <span>4 Invite</span> → D4 Assignments<br>D4 + reports → <span>5 Decide and release</span> → D5 Author package</div><figcaption>Fig. 4 &nbsp; Level 1 data flow. D1–D5 denote logical stores in PostgreSQL.</figcaption></figure>
+<h2>Technology choices</h2>
+<p>A single API codebase keeps authorization close to workflow transitions. The isolated parser reduces the privileges needed to read an untrusted document. Local inference avoids a remote inference dependency. Mailpit exposes test links to local operators, so this configuration is restricted to fictional submissions.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>9 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p10"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>5   Workflow and interactions</h1>
+<h2>Screening activity</h2>
+<figure><div class="flow">Start → <span>Validate PDF</span> → searchable document?<br>No → <span>Request replacement</span> &nbsp; / &nbsp; Yes → <span>Extract and index</span><br><span>Screen candidates</span> → confirmed conflict? → Yes → <span>Exclude</span><br>Unresolved link → <span>Hold for editor</span> &nbsp; / &nbsp; Clear → <span>Check capacity</span><br>Free capacity → <span>Invite</span> &nbsp; / &nbsp; Full → <span>Choose another reviewer</span></div><figcaption>Fig. 5 &nbsp; Activity diagram for screening. A held candidate needs a resolution.</figcaption></figure>
+<h2>Decision activity</h2>
+<figure><div class="flow"><span>Submitted reports</span> → <span>Inspect differences</span> → <span>Record decision</span><br><span>Choose author comments</span> → <span>Release</span> → revision required?<br>Yes → <span>Response and new PDF</span> → return to screening<br>No → <span>Author reads outcome</span> → End</div><figcaption>Fig. 6 &nbsp; Activity diagram for a completed panel and its possible revision.</figcaption></figure>
+<h2>Message order</h2>
+<figure><div class="flow">Editor → API &nbsp; Request ranking for frozen version<br>API → Worker &nbsp; Record job &nbsp; • &nbsp; Worker → Store &nbsp; Save contributions<br>Editor → API &nbsp; Invite candidate from saved ranking<br>API → Store &nbsp; Recheck eligibility and reserve capacity<br>Reviewer → API &nbsp; Accept with conflict attestation<br>API → Reviewer &nbsp; Serve permitted version until access ends</div><figcaption>Fig. 7 &nbsp; Invitation sequence. Reading a rank does not reserve a slot.</figcaption></figure>
+<figure><div class="flow">Editor → API &nbsp; Record private decision against the current panel<br>Author → API &nbsp; Read before release &nbsp; → &nbsp; Denied<br>Editor → API &nbsp; Release selected comments and rationale<br>Author → API &nbsp; Read package &nbsp; → &nbsp; Released fields only</div><figcaption>Fig. 8 &nbsp; Release sequence. Each message follows the preceding line in time.</figcaption></figure></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>10 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p11"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>6   Data model and modules</h1>
+<h2>Domain classes</h2>
+<figure><div class="flow"><span>Manuscript  |  state  |  submit(), revise()</span> → <span>Version  |  number  |  freeze()</span><br>Version → <span>RankingRun  |  inputs  |  score()</span> → <span>Candidate  |  evidence</span><br>Version → <span>Review  |  scores  |  submit()</span> → <span>Decision  |  outcome  |  release()</span></div><figcaption>Fig. 9 &nbsp; Conceptual class diagram. Operations describe responsibilities across services.</figcaption></figure>
+<figure><div class="flow">manuscripts &nbsp; 1 ── N &nbsp; versions &nbsp; 1 ── N &nbsp; documents<br>versions &nbsp; 1 ── N &nbsp; ranking_runs &nbsp; 1 ── N &nbsp; ranking_candidates<br>versions &nbsp; 1 ── N &nbsp; review_offers &nbsp; 1 ── 0..1 &nbsp; reviews<br>versions &nbsp; 1 ── 0..1 &nbsp; editor_decisions &nbsp; 1 ── 0..1 &nbsp; releases</div><figcaption>Fig. 10 &nbsp; Entity relationships for the main workflow. N allows zero or more related records.</figcaption></figure>
+<h2>Database design</h2>
+<table><tr><th>Module</th><th>Tables and responsibility</th></tr><tr><td>Identity</td><td>users, user_roles and credentials connect a session to a current grant.</td></tr><tr><td>Document processing</td><td>versions, documents, pdf_jobs and extractions separate a frozen input from processing attempts.</td></tr><tr><td>Recommendation</td><td>ranking_candidates and ranking_features preserve the evidence behind a run. Conflict decisions are recorded separately.</td></tr><tr><td>Review</td><td>review_offers, reviews and review_scores distinguish an invitation from submitted judgments.</td></tr><tr><td>Editorial office</td><td>editor_decisions and releases separate internal deliberation from the author’s package. The audit log records actions.</td></tr></table>
+<small>Table 2 &nbsp; Selected implemented storage responsibilities</small>
+<p>Database migrations define the physical schema. A version reference prevents a later PDF from silently replacing the material a reviewer saw. Revision checks on mutable commands help detect concurrent edits. A stale operation must be reconsidered against the current state.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>11 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p12"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>7   Scoring eligible reviewers</h1>
+<h2>Mathematical formulation</h2>
+<p>Let m denote a version and r a reviewer. Only candidates who pass the eligibility checks enter the actionable ranking. For a reviewer whose evidence is complete, the default hybrid score is</p>
+<div class="eq">D(m,r) = 0.40 S + 0.25 E + 0.15 P + 0.10 A + 0.10 T.</div>
+<table><tr><th>Term</th><th>Interpretation</th></tr><tr><td>S</td><td>Clipped cosine between the paper and reviewer representations. The title, abstract, keywords and methods contribute in proportions 25, 50, 15 and 10 when present.</td></tr><tr><td>E</td><td>The fraction of paper keywords covered by the reviewer, weighted by inverse document frequency. A common term conveys less evidence.</td></tr><tr><td>P</td><td>Mean similarity of up to three qualifying prior publications. Dates and verification constrain which works can contribute.</td></tr><tr><td>A</td><td>Remaining fraction of capacity after counting assigned and reserved work.</td></tr><tr><td>T</td><td>The ratio (on-time completions + 2) / (completions + 4). A reviewer without history starts at 0.5.</td></tr></table>
+<small>Table 3 &nbsp; Evidence behind an individual hybrid score</small>
+<h2>Missing evidence and explanation</h2>
+<p>For available content terms I drawn from S, E and P, the content contribution is 0.8 times the weighted sum over I divided by the sum of weights in I. Thus, when P alone is missing, S and E receive weights 0.4923 and 0.3077, approximately. The available profile carries more influence. That redistribution warrants attention when an early-career reviewer has few verified papers.</p>
+<p>For an illustrative complete profile with S = 0.8, E = 0.6, P = 0.4, A = 0.5 and T = 0.5, the five terms contribute 0.32, 0.15, 0.06, 0.05 and 0.05. Their sum is 0.63. This number orders candidates under a chosen policy. It is not a probability of a good review.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>12 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p13"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>8   Algorithms and implementation</h1>
+<h2>Ranking and invitation</h2>
+<pre>Read the frozen version and current reviewer records.
+For each reviewer, inspect conflicts and remaining capacity.
+Exclude a blocked candidate and record the reason.
+Hold a candidate with unresolved evidence.
+For each eligible candidate, compute A–D and save inputs.
+Present comparable ranks and component contributions.
+When the editor selects a reviewer, recheck the current state.
+Reserve capacity only if the request remains valid.</pre>
+<p>The baselines compare normalized keyword sets by Jaccard similarity, term-frequency vectors by cosine and sentence embeddings by cosine. The weighted method retains a separate explanation for each contribution. The editor can inspect a difference between ranks without reading a raw vector.</p>
+<h2>Evidence-based assistance</h2>
+<pre>Read only the representation permitted for this assignment.
+Retrieve passages relevant to the requested review category.
+Generate a suggestion with a passage identifier and quotation.
+Check the version, passage, page and quoted text.
+If verification fails, withhold the unsupported result.
+Show checked evidence for human inspection and editing.</pre>
+<p>The local Qwen model can propose a design question. A reviewer must inspect the passage and decide whether its context supports the critique. The reviewer may dismiss the suggestion and complete the review manually. The generation service cannot attest to or submit a review.</p>
+<h2>Version comparison</h2>
+<p>The editor sees aligned passages, semantic proximity and prior concerns. A similar passage may repeat an earlier error. A dissimilar passage may resolve it elsewhere. For this reason the editor records the outcome of the comparison after reading the changed document.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>13 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p14"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>9   Evaluation design</h1>
+<h2>Dataset collection and preparation</h2>
+<p>The evaluation uses controlled cases kept separate from the demonstration. Four manuscript probes and ten profiles support the ranking simulation. Eleven constructed relationships include seven positive alerts and four negative examples. A passage set includes twelve related and thirty-six unrelated pairs. The domain task has eight English cases. Two questions with known target passages probe generation.</p>
+<p>The runner stores inputs, method outputs, denominators, errors, a manifest and a split description. A cached review run preserves six model outputs. Local job timings use three disposable database operations. No author’s private upload supplied a label or a passage in these experiments.</p>
+<h2>Protocol and metrics</h2>
+<p>The ranking comparison uses the same capacity constraints across all four methods. Dispersion is the population standard deviation of reviewer utilization u across n profiles.</p>
+<div class="eq">σ = √[ Σᵢ (uᵢ − mean(u))² / n ]</div>
+<p>For binary screening, recall is TP / (TP + FN), while the false-positive rate is FP / (FP + TN). A positive alert can request an investigation without establishing a disqualifying conflict. For domain labeling, exact accuracy requires agreement on the entire label set. Macro F1 averages class-level harmonic means over supported classes.</p>
+<h2>Independent evaluation plan</h2>
+<p>Obtain permission to use a dated snapshot and remove identifying fields outside the agreed scope. Freeze reviewer evidence as of the submission date. Ask independent judges who cannot see the rankings to grade topical expertise. Resolve disagreements under a documented rubric. Compare paired nDCG@5 across papers with uncertainty intervals, keeping unjudged pairs separate from negatives. Record conflict labels independently of the rules being tested.</p>
+<p>The present run lacks those independent labels. The evaluation therefore leaves relevance and conflict-violation estimates blank.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>14 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p15"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>10   Comparative results</h1>
+<h2>Reviewer workload</h2>
+<table><tr><th>Method</th><th>Positions filled</th><th>Overloads</th><th>Utilization SD</th></tr><tr><td>A · Keyword sets</td><td>8 / 8</td><td>0</td><td>0.316</td></tr><tr><td>B · TF-IDF</td><td>8 / 8</td><td>0</td><td>0.387</td></tr><tr><td>C · Semantic</td><td>8 / 8</td><td>0</td><td>0.387</td></tr><tr><td>D · Hybrid</td><td>8 / 8</td><td>0</td><td>0.387</td></tr></table>
+<small>Table 4 &nbsp; Simulated allocation across four papers and ten profiles</small>
+<p>All methods filled the requested positions. A produced the lowest dispersion here. D did not improve dispersion over C. Sparse histories and constant fields limit how much the operational features can change this comparison. No method can be declared superior in expertise from these assignments.</p>
+<h2>Relationship screening</h2>
+<figure class="chart"><span>Direct checks</span><i><b style="width:85.71428571428571%"></b></i><strong>6 / 7</strong><span>Graph checks</span><i><b style="width:100%"></b></i><strong>7 / 7</strong></figure>
+<figcaption>Fig. 11 &nbsp; Positive alerts recovered among seven constructed positive cases.</figcaption>
+<p>Both checks blocked two confirmed conflicts. The graph found one extra shared collaborator, which warranted examination. This case was constructed to exercise the additional path. Its presence cannot estimate the prevalence of such relationships in an editorial office.</p>
+<h2>Passage matching</h2>
+<figure class="chart"><span>N-grams</span><i><b style="width:66.66666666666667%"></b></i><strong>8 / 12</strong><span>TF-IDF</span><i><b style="width:66.66666666666667%"></b></i><strong>8 / 12</strong><span>Semantic</span><i><b style="width:91.66666666666667%"></b></i><strong>11 / 12</strong><span>Hybrid</span><i><b style="width:91.66666666666667%"></b></i><strong>11 / 12</strong></figure>
+<figcaption>Fig. 12 &nbsp; Related pairs identified among twelve positives.</figcaption>
+<p>All methods flagged zero of thirty-six unrelated pairs. Even the semantic matcher missed a library catalogue paraphrase. The hybrid check recognized four attributed quotations. An editor must inspect attribution and context before drawing a conclusion about reuse.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>15 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p16"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>11   Evidence and performance</h1>
+<h2>Review suggestions</h2>
+<table><tr><th>Method</th><th>Target cited</th><th>Mean tokens</th><th>Mean seconds</th></tr><tr><td>Direct prompt</td><td>0 / 2</td><td>296.5</td><td>22.47</td></tr><tr><td>Retrieval</td><td>2 / 2</td><td>281.0</td><td>27.83</td></tr><tr><td>Three roles</td><td>2 / 2</td><td>478.0</td><td>42.94</td></tr></table>
+<small>Table 5 &nbsp; Two fixed questions per method on a local CPU</small>
+<p>All six displayed quotations matched source text. The direct method saw only the first four passages, and both target passages appeared later. A citation can therefore be exact and still fail to answer the question. A follow-up should counterbalance evidence position and ask independent reviewers to judge substantive support.</p>
+<p>The second model call in the three-role method coincided with higher mean token use and latency. Both retrieval methods cited the same number of intended passages. Any claim that the extra call improved usefulness would require additional evidence.</p>
+<h2>Domain labels</h2>
+<p>Literal rules matched the complete label set for five of eight examples. TF-IDF and prototypes each matched eight. Macro F1 was 0.667, 1.000 and 1.000, respectively, across nine supported labels. Taxonomy terms overlap the synthetic examples. This design can overstate performance on unfamiliar writing.</p>
+<h2>Local timings</h2>
+<table><tr><th>Operation</th><th>Samples</th><th>Median ms</th><th>p95 ms</th></tr><tr><td>Warm embedding</td><td>30</td><td>11.4</td><td>13.9</td></tr><tr><td>Four rankings together</td><td>30</td><td>136.2</td><td>593.2</td></tr><tr><td>Health, ten clients</td><td>30</td><td>82.1</td><td>189.3</td></tr><tr><td>One-page extraction</td><td>3</td><td>1,669.2</td><td>1,677.6</td></tr><tr><td>Index job</td><td>3</td><td>257.7</td><td>1,888.2</td></tr></table>
+<small>Table 6 &nbsp; Shared Windows CPU. Three samples make p95 the maximum.</small>
+<p>All 90 health requests across three concurrency levels succeeded. The health route does little work compared with generation, so it cannot predict editorial throughput.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>16 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p17"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>12   System testing</h1>
+<h2>Two-round rehearsal</h2>
+<p>On 20 December 2026 the opt-in integration test exercised an original, synthetic study with repeated observations per patient. Test clients used separate sessions. A test mailbox captured verification tokens in memory. PostgreSQL, the PDF parser, MiniLM and the local generation model executed their application paths. The test invoked worker steps directly to check each transition.</p>
+<p>A candidate with a shared institution went on hold. The editor used saved ranking runs to invite two eligible reviewers. The test compared the displayed hybrid score with the sum of its contributions and compared authorized document bytes with the PDF. A reviewer edited an evidence-checked suggestion to read “Separate patients across splits.”</p>
+<p>The first methodology scores were 1 and 5. The editor examined the disagreement and requested a major revision. The author’s new version grouped observations by patient before splitting. Two new reviews supported acceptance. The test verified access denial before release, the author’s released outcome, the accepted dashboard entry and two release events.</p>
+<h2>Recovery and reproducibility</h2>
+<table><tr><th>Restored records</th><th>Observed counts</th></tr><tr><td>Manuscripts, versions, documents</td><td>1, 2, 2</td></tr><tr><td>Reviews, private decisions, releases</td><td>4, 2, 2</td></tr><tr><td>Audit rows across test accounts</td><td>110</td></tr></table>
+<small>Table 7 &nbsp; Selected source and recovery tables matched by row count and digest.</small>
+<p>A custom-format dump restored into an empty database in the same disposable PostgreSQL instance. The restore operation took 779 ms in one run. This excludes backup creation and server provisioning. Two new deterministic evaluation runs matched the earlier digest. The rehearsal completed in 89.17 seconds, including these runs and excluding the separate restore drill.</p>
+<p>Browser workflows use a separate suite. Scripted clients stand in for human choices, so this exercise cannot establish usability or agreement among actual reviewers.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>17 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p18"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>13   Interpretation and ethics</h1>
+<h2>Explainable AI</h2>
+<p>An explanation should identify the supporting passage, the applied rule or the arithmetic that produced a result. These serve different purposes. An affiliation path explains a hold. A score breakdown explains the order of eligible candidates. A quotation identifies the source of a possible criticism. Presenting them separately prevents a strong subject score from concealing a restriction.</p>
+<h2>Ethical considerations</h2>
+<p>An affiliation may be outdated. An indirect link may join researchers who never collaborated. The editor should inspect dates, record the basis of any resolution and seek missing declarations. A silent conflict screen does not certify independence.</p>
+<p>Historical completion data may reflect unequal access to previous invitations or temporary constraints. Smoothing reduces extreme early values but cannot repair structural inequalities. A future evaluation should stratify availability and missing evidence where the necessary data can be used with permission.</p>
+<p>Manuscript text, embeddings and reviewer comments can reveal unpublished work. Demonstrations use synthetic records. A reviewer must check quotations, remove identifying details where required and take responsibility for the final wording. The editor controls the release of comments and outcomes.</p>
+<h2>Limitations and future scope</h2>
+<p>The small English test sets, fixed evidence order and synthetic profiles constrain external validity. Scanned PDFs require a searchable replacement. An approved anonymous copy may still contain identifying text. A local mailbox and loopback HTTP are appropriate only for development.</p>
+<p>Next steps include independent relevance grading, counterbalanced retrieval prompts, cross-domain error analysis and a supervised usability study. An institutional trial would also require suitable identity, transport, private email, recovery and retention arrangements.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>18 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p19"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>14   Conclusion and references</h1>
+<p>The prototype connected reviewer screening, traceable ranking, evidence inspection, revision and controlled release in one versioned workflow. The strongest software result is the completed two-round rehearsal. The controlled comparison also found a limitation. Adding operational features did not lower dispersion relative to semantic ranking in this small panel.</p>
+<p>For an editorial office, the useful distinction is between the evidence a system can expose and the judgment a person must supply. The remaining research priority is a blinded comparison on independently graded paper–reviewer pairs.</p>
+<h2>References</h2>
+<div class="refs">
+<p>[1] I. Stelmakh, N. Shah, and A. Singh, “<a href="https://www.jmlr.org/papers/v22/20-190.html">PeerReview4All: Fair and Accurate Reviewer Assignment in Peer Review</a>,” <i>J. Mach. Learn. Res.</i>, vol. 22, no. 163, pp. 1–66, 2021.</p>
+<p>[2] N. Reimers and I. Gurevych, “<a href="https://aclanthology.org/D19-1410/">Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks</a>,” in <i>Proc. EMNLP-IJCNLP</i>, 2019.</p>
+<p>[3] A. Cohan, S. Feldman, I. Beltagy, D. Downey, and D. Weld, “<a href="https://aclanthology.org/2020.acl-main.207/">SPECTER: Document-level Representation Learning using Citation-informed Transformers</a>,” in <i>Proc. ACL</i>, 2020.</p>
+<p>[4] I. Stelmakh, J. Wieting, S. Xi, G. Neubig, and N. B. Shah, “<a href="https://arxiv.org/abs/2303.16750">A Gold Standard Dataset for the Reviewer Assignment Problem</a>,” arXiv:2303.16750, 2023.</p>
+<p>[5] P. Lewis et al., “<a href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>,” in <i>Proc. NeurIPS</i>, 2020.</p>
+<p>[6] T. Gao, H. Yen, J. Yu, and D. Chen, “<a href="https://aclanthology.org/2023.emnlp-main.398/">Enabling Large Language Models to Generate Text with Citations</a>,” in <i>Proc. EMNLP</i>, 2023.</p>
+<p>[7] J. Ou et al., “<a href="https://aclanthology.org/2025.findings-emnlp.1185/">CLAIMCHECK: How Grounded are LLM Critiques of Scientific Papers?</a>,” in <i>Findings of EMNLP</i>, 2025.</p>
+</div>
+<h2>Technical documentation</h2>
+<small>PostgreSQL 16, <a href="https://www.postgresql.org/docs/16/ddl-rowsecurity.html">Row Security Policies</a> and <a href="https://www.postgresql.org/docs/16/app-pgrestore.html">pg_restore</a>. Docker, <a href="https://docs.docker.com/compose/how-tos/startup-order/">Control startup and shutdown order in Compose</a>. Accessed December 2026.</small></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>19 &nbsp; / &nbsp; 20</b></footer></section>
+<section id="p20"><header><strong>PeerLens AI</strong><span>B.Tech project report</span></header><main><h1>Appendices</h1>
+<h2>A   Traceability to the demonstration</h2>
+<table><tr><th>Steps</th><th>Observed event</th><th>Where to inspect</th></tr><tr><td>1–5</td><td>Verified account, PDF, extracted sections, keywords and 384-dimensional index</td><td>Rehearsal setup and first job assertions</td></tr><tr><td>6–9</td><td>Conflict hold, candidate order, score sum and selected invitations</td><td>Conflict findings and ranking runs</td></tr><tr><td>10–13</td><td>Acceptance, permitted copy, verified suggestion, human edit and report submission</td><td>Review and document assertions</td></tr><tr><td>14–16</td><td>Disagreement flag, panel examination and major revision</td><td>Editorial analysis and first release</td></tr><tr><td>17–20</td><td>Response, changed PDF, comparison, acceptance and author access</td><td>Second review round and decision assertions</td></tr><tr><td>21–23</td><td>Dashboard, audit events and identical replay digest</td><td>Final assertions and evaluation verifier</td></tr></table>
+<small>Table 8 &nbsp; Mapping to the executable test in backend/tests/rehearsal.py</small>
+<h2>B   Reproducibility record</h2>
+<p>The evaluation register in EXPERIMENTS.md records the full run 20261219T063035443819Z. The deterministic replays on 20 December were 20261220T073408225080Z and 20261220T073418734258Z. The shared digest is printed below.</p>
+<pre>5034d508b4cf5b6bbf541ea9249c75217a154303040dc39a7484a7ed020e0cf6</pre>
+<p>The deployment guide includes the test commands. The accompanying notebook reads the recorded aggregate metrics without access to private manuscripts. The full run includes cached review and job measurements. The deterministic replay covers ranking, conflict, passage matching and domain classification only.</p>
+<h2>C   Academic review</h2>
+<p>The certificate and declaration remain unsigned. The author must verify contributions, references, applicable disclosure requirements and institutional formatting before submission.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>20 &nbsp; / &nbsp; 20</b></footer></section>
+</body></html>

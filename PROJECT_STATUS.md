@@ -1,6 +1,6 @@
 # PeerLens AI · Project status
 
-**19 December 2026 · Phase 11 evaluation and testing.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
+**20 December 2026 · Phase 12 local delivery verified.** [Setup and verification](README.md) · [Original brief](MASTER_PROMPT.md)
 
 Run the [evaluation suite](research/experiments/phase11/README.md) to generate a local report from controlled examples. [Measured results and failure analysis](EXPERIMENTS.md) cover six tasks. The independent study still needs a rights-cleared snapshot and human judgments.
 
@@ -53,7 +53,7 @@ The primary test is whether the hybrid ranker can improve independently judged e
 | 9 · Advanced AI | Local workflow implemented | Independent reporting and concern labels, threshold calibration and a controlled single versus team study remain pending. |
 | 10 · Editorial | Local workflow implemented | Double-blind text copies require human inspection. Review thresholds and archiving policy need institutional validation. |
 | 11 · Evaluation | Local evaluation implemented | Synthetic runs, regression tests, benchmark and replay checks. Independent relevance, usefulness, fairness and real-world reliability estimates remain open. |
-| 12 · Delivery | Pending | Repeatable setup, full 23-step rehearsal, report, presentation, viva and release documentation |
+| 12 · Delivery | Local checks passed | [Deployment and recovery](docs/DEPLOYMENT.md), [academic package](docs/final/README.md) and [23-step rehearsal](backend/tests/rehearsal.py) |
 
 ## Open risks and next actions
 
@@ -161,5 +161,14 @@ All software tests use synthetic identities. The local mail sink is visible to o
 - **Limits.** The sample is small and constructed. No independent grades were available. The failure cases describe this run only. The optional review comparison uses a local retrieval approximation. Shared CPU timings cannot establish deployment capacity.
 - **Suggested commit** `Add reproducible evaluation reports and keep PDF status consistent during processing`.
 - **Next task.** Phase 12 covers delivery, demonstration and documentation. Keep research claims tied to available evidence.
+
+## Phase 12 · Delivery and documentation · 20 December 2026
+
+- **Objective.** Provide a reproducible local installation, rehearse the complete editorial workflow and prepare defensible academic materials.
+- **Changes.** Added the Compose parser build profile, main-branch delivery job, PowerShell preview and test-only recovery scripts, opt-in rehearsal and [deployment guide](docs/DEPLOYMENT.md). The [academic folder](docs/final/README.md) contains the report and research draft, 17 slides, synopsis, timed demo, 50 viva questions, interview practice, limitations, résumé and executed evaluation notebook.
+- **Checks.** Ran Compose configuration and parser build, migrations, Python lint and formatting, mypy, 36 backend tests, nine evaluation tests, one isolated indexing job test, frontend typecheck and lint, three unit tests, production build and four Playwright workflows. All passed. The [23-step rehearsal and recovery check](EXPERIMENTS.md) passed independently. Checked the built preview with Start, Status and Stop, verified that both ports closed, then restarted it. Rendered both documents and validated the presentation.
+- **Limitations.** The demonstration uses a local installation with existing dependencies, credentials and model cache. The GitHub workflow has not run against these changes. Public deployment and independently graded research remain outstanding. The two-round exercise used scripted choices and synthetic records.
+- **Next steps.** Review institutional details and sign-off before academic submission. For the research study, obtain rights-cleared inputs and independent expertise grades.
+- **Suggested commit** `Verify the full editorial workflow and prepare the local release and project report`.
 
 Update this file at each milestone with changed paths, commands actually run, outcomes, remaining risks and the next scoped task. Record decision changes in [ARCHITECTURE.md](ARCHITECTURE.md) and measured studies in [EXPERIMENTS.md](EXPERIMENTS.md).

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PeerLens AI · Research paper draft</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}
+body{margin:0;background:#e2e9ed;color:#16283b;font:12pt/1.43 'Times New Roman',serif}
+section{position:relative;background:white;width:210mm;height:296.8mm;margin:14px auto;padding:24mm 24mm 23mm;break-after:page}
+section:last-child{break-after:auto}header,footer{position:absolute;left:24mm;right:24mm;display:flex;justify-content:space-between;font:9pt Arial;color:#26506b}
+header{top:13mm;border-bottom:1px solid #aec3cd;padding-bottom:3mm}footer{bottom:12mm;border-top:1px solid #aec3cd;padding-top:2.5mm}
+h1,h2,h3{font-family:Arial,sans-serif;line-height:1.13;color:#103459;margin:0 0 15pt}
+h1{font-size:24pt;letter-spacing:-.6pt}h2{font-size:14pt;color:#0d6565;margin:14pt 0 6pt}
+p{margin:0 0 8pt}a{color:#125976;text-decoration:none}small,figcaption{font:10pt/1.4 Arial;color:#29536b}
+table{border-collapse:collapse;width:100%;font:10.5pt/1.37 Arial;margin:9pt 0 12pt}th,td{text-align:left;vertical-align:top;padding:6pt 6pt;border-bottom:1px solid #bed0da}th{background:#e6eff3;color:#0e435a}td:first-child{font-weight:bold;color:#163e5a}
+pre{font:10.5pt/1.48 Consolas,monospace;white-space:pre-wrap;background:#edf4f5;padding:12pt}
+figure{margin:12pt 0}figcaption{margin-top:6pt}.lead{font-size:15pt;line-height:1.34;color:#215977}
+.hero{margin:29mm 0 18mm;border-top:4px solid #106f74;padding-top:8mm}.hero h1{font-size:28pt;margin:8mm 0}
+.sign{margin-top:20mm;line-height:3}.chart{display:grid;grid-template-columns:116px 1fr 60px;gap:9px;align-items:center;font:11pt Arial}
+.chart b{display:block;background:#16726d;height:13px}.chart i{background:#e6eef1}.chart strong{font-size:10pt;text-align:right}
+.toc{display:flex;justify-content:space-between;border-bottom:1px dotted #bacad1;padding:3pt 0}
+.refs p{font-size:11pt;margin-bottom:9pt;padding-left:18pt;text-indent:-18pt}
+.flow{background:#f2f6f7;text-align:center;padding:10pt;font:11pt/1.7 Arial}.flow b{color:#105866}.flow span{display:inline-block;background:white;padding:3pt 9pt;border:1px solid #7296a5;margin:3pt}
+.flow .oval{border-radius:50%;padding:6pt 15pt}.eq{padding:8pt 10pt;border-left:3pt solid #16726d;background:#f2f6f7;font:italic 13pt/1.6 Georgia}
+@media print{body{background:white}section{margin:0}}
+@media screen and (max-width:800px){section{width:100%;height:auto;margin:0 0 10px;padding:18mm 5vw}header,footer{left:5vw;right:5vw}header{top:5mm}footer{bottom:5mm}.hero h1{font-size:22pt}table{font-size:9pt}td,th{padding:4pt}}
+</style>
+<body>
+<section id="p1"><header><strong>PeerLens AI</strong><span>Research paper draft</span></header><main><h1>Tracing reviewer recommendations from eligibility to editorial release</h1>
+<p class="lead">A controlled evaluation of PeerLens AI</p>
+<b>Md Inamul Haque</b> · Haldia Institute of Technology
+<small>Research manuscript draft &nbsp; / &nbsp; December 2026</small>
+<h2>Abstract</h2>
+<p>Reviewer recommendation requires a decision about whether a person may review a paper before the editor considers expertise. PeerLens separates eligibility, score explanation and invitation in a versioned workflow. We compare four rankings on four controlled paper probes with ten profiles and measure the effect of adding indirect relationships to conflict screening. All ranking methods filled eight positions without overload. The hybrid method and the semantic baseline produced the same population standard deviation of utilization (0.387). Graph screening recovered one additional positive alert beyond six found by direct rules while preserving the same two confirmed blocks. A separate integration exercise verified that two rounds of evidence, reports and editor decisions remained distinct. These results characterize software behavior. Estimating expertise gains requires independent judgments.</p>
+<b>Index terms</b> — Academic peer review, reviewer assignment, retrieval, conflict of interest, decision support.
+<h2>I. Introduction</h2>
+<p>A reviewer with a strong publication match may be an author’s collaborator or have exhausted their capacity. Combining every consideration into a single unconstrained score could allow a high topical value to compensate for an unacceptable relationship. PeerLens therefore applies restrictions independently of affinity. Its contribution is a traceable workflow connecting eligibility, evidence contributions, invitation and release, together with small reproducible tests that expose where stronger claims are premature.</p>
+<p>We ask whether adding workload and publication evidence changes allocation behavior, whether indirect links affect screening and whether a local suggestion can remain traceable to the version reviewed.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>1 &nbsp; / &nbsp; 4</b></footer></section>
+<section id="p2"><header><strong>PeerLens AI</strong><span>Research paper draft</span></header><main><h1>II. Related work and design</h1>
+<p>PeerReview4All [1] considers fairness across papers in an assignment. Our application instead presents a per-paper candidate order to an editor. Sentence encoders [2] provide an inexpensive route to reusable text representations. Citation-informed scientific representations [3] remain a relevant comparator. Independent reviewer judgments such as those studied in [4] are needed to evaluate whether a ranking actually recovers expertise.</p>
+<p>Retrieval-augmented generation [5] supplies passages to a language model. Prior work on citations [6] and scientific critiques [7] motivates separating exact source matching from support for the generated claim.</p>
+<h2>III. Method</h2>
+<p>A candidate who is ineligible cannot be invited. Potential relationships can suspend a candidate pending an editor’s investigation. When the editor selects an eligible person, the application checks current restrictions and capacity before reserving work. The decision remains with the editor.</p>
+<p>The comparison comprises keyword Jaccard (A), TF-IDF cosine (B), embedding cosine (C) and a weighted hybrid (D). Let S denote nonnegative semantic similarity, E weighted keyword coverage, P prior publication similarity, Aᵣ free capacity as a fraction and T smoothed timeliness. With complete evidence,</p>
+<div class="eq">D = 0.40 S + 0.25 E + 0.15 P + 0.10 Aᵣ + 0.10 T.</div>
+<p>For a reviewer with h timely completions among n completed reviews, T = (h + 2) / (n + 4). Missing content weights are redistributed over available content evidence within the 0.8 content share. The application stores contributions so that the editor can reconstruct a score. The weights are design choices.</p>
+<p>The review module identifies passages for a permitted document version and checks the returned quotation against its cited location. A reviewer may edit or discard the suggestion before submitting a structured report. Release is a distinct editor action after private deliberation.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>2 &nbsp; / &nbsp; 4</b></footer></section>
+<section id="p3"><header><strong>PeerLens AI</strong><span>Research paper draft</span></header><main><h1>IV. Experiments and findings</h1>
+<p>The ranking simulation uses four controlled queries, ten profiles and two positions per query. We measure overloads and the population standard deviation of utilization. Eleven policy cases distinguish seven positive alerts from four negative examples. Separate diagnostics use 48 passage pairs and two questions for each of three generation methods. The fixtures exercise specific conditions and do not constitute a random sample.</p>
+<table><tr><th>Table I. Method</th><th>Filled</th><th>Overloads</th><th>Dispersion</th></tr><tr><td>Keyword sets</td><td>8/8</td><td>0</td><td>0.316</td></tr><tr><td>TF-IDF</td><td>8/8</td><td>0</td><td>0.387</td></tr><tr><td>Semantic</td><td>8/8</td><td>0</td><td>0.387</td></tr><tr><td>Hybrid</td><td>8/8</td><td>0</td><td>0.387</td></tr></table>
+<p>The hybrid method matched the semantic baseline on dispersion. Keyword matching produced the lowest measured dispersion. Whether its assignments were more relevant is unknown. The absence of independent labels prevents estimation of discounted cumulative gain and true conflict violations.</p>
+<p>Direct checks recovered six of seven positive alerts. The graph method recovered seven by adding a shared collaborator. Both blocked two confirmed relationships. The extra alert required investigation. In passage matching, lexical methods each found eight of twelve related pairs and the semantic and hybrid methods each found eleven. None flagged an unrelated pair among 36 negatives.</p>
+<table><tr><th>Table II. Generation</th><th>Intended evidence</th><th>Mean tokens</th><th>Mean time</th></tr><tr><td>Direct</td><td>0/2</td><td>296.5</td><td>22.47 s</td></tr><tr><td>Retrieval</td><td>2/2</td><td>281.0</td><td>27.83 s</td></tr><tr><td>Three roles</td><td>2/2</td><td>478.0</td><td>42.94 s</td></tr></table>
+<p>Each output quoted real source text. Both desired passages fell beyond the direct method’s four-passage input. This positional confound prevents attributing the difference solely to retrieval. The three-role configuration took longer and did not increase the count of target citations.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>3 &nbsp; / &nbsp; 4</b></footer></section>
+<section id="p4"><header><strong>PeerLens AI</strong><span>Research paper draft</span></header><main><h1>V. Validity and conclusion</h1>
+<p>A separate scripted rehearsal used repeated samples from synthetic patients. Reviewers initially differed on methodology. After a revision that grouped samples by patient before splitting the dataset, a second panel supported acceptance. The application denied access to an unreleased decision and exposed the selected package after release. These scripted actions test the implementation. They provide no human preference data.</p>
+<p>The experiment cannot estimate population fairness, completeness of historical relationships or review helpfulness. A stronger design would freeze dated reviewer profiles, commission independent blinded relevance grades, vary target passage position and report paired uncertainty across manuscripts. Any such evaluation must respect rights to manuscript and identity data.</p>
+<p>PeerLens made the basis for an invitation inspectable and preserved a human release step through revision. The controlled comparison gives no evidence of a workload advantage for the hybrid over the semantic baseline.</p>
+<small>Reproduction materials accompany the source in research/experiments/phase11 and backend/tests/rehearsal.py. The aggregate run identifier is 20261219T063035443819Z.</small>
+<h2>References</h2>
+<div class="refs">
+<p>[1] I. Stelmakh, N. Shah, and A. Singh, “<a href="https://www.jmlr.org/papers/v22/20-190.html">PeerReview4All: Fair and Accurate Reviewer Assignment in Peer Review</a>,” <i>J. Mach. Learn. Res.</i>, vol. 22, no. 163, pp. 1–66, 2021.</p>
+<p>[2] N. Reimers and I. Gurevych, “<a href="https://aclanthology.org/D19-1410/">Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks</a>,” in <i>Proc. EMNLP-IJCNLP</i>, 2019.</p>
+<p>[3] A. Cohan, S. Feldman, I. Beltagy, D. Downey, and D. Weld, “<a href="https://aclanthology.org/2020.acl-main.207/">SPECTER: Document-level Representation Learning using Citation-informed Transformers</a>,” in <i>Proc. ACL</i>, 2020.</p>
+<p>[4] I. Stelmakh, J. Wieting, S. Xi, G. Neubig, and N. B. Shah, “<a href="https://arxiv.org/abs/2303.16750">A Gold Standard Dataset for the Reviewer Assignment Problem</a>,” arXiv:2303.16750, 2023.</p>
+<p>[5] P. Lewis et al., “<a href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>,” in <i>Proc. NeurIPS</i>, 2020.</p>
+<p>[6] T. Gao, H. Yen, J. Yu, and D. Chen, “<a href="https://aclanthology.org/2023.emnlp-main.398/">Enabling Large Language Models to Generate Text with Citations</a>,” in <i>Proc. EMNLP</i>, 2023.</p>
+<p>[7] J. Ou et al., “<a href="https://aclanthology.org/2025.findings-emnlp.1185/">CLAIMCHECK: How Grounded are LLM Critiques of Scientific Papers?</a>,” in <i>Findings of EMNLP</i>, 2025.</p>
+</div></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>4 &nbsp; / &nbsp; 4</b></footer></section>
+</body></html>

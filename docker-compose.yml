@@ -11,6 +11,17 @@ x-postgres: &postgres
     retries: 20
 
 services:
+  parser:
+    profiles: ["build"]
+    image: peerlens-parser:phase4
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.pdf
+    network_mode: none
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
   db:
     <<: *postgres
     ports: ["127.0.0.1:${DB_PORT:-55432}:5432"]

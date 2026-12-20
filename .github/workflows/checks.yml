@@ -3,6 +3,7 @@ name: PeerLens checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
           printf 'POSTGRES_PASSWORD=%s\nPEERLENS_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
           docker compose --profile test up -d --wait test-db test-inbox
       - name: Build isolated PDF parser
-        run: docker build -t peerlens-parser:phase4 -f backend/Dockerfile.pdf backend
+        run: docker compose --profile build build parser
       - name: Python checks and PostgreSQL migrations
         working-directory: backend
         run: |
@@ -64,3 +65,26 @@ jobs:
       - name: Stop disposable services
         if: always()
         run: docker compose --profile test stop test-db test-inbox
+
+  delivery:
+    needs: foundation
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the checked sources and academic materials
+        run: |
+          git archive --format=zip --output=PeerLens.zip HEAD -- backend frontend infrastructure research docs .github .env.example .gitignore docker-compose.yml '*.md'
+          unzip -tq PeerLens.zip
+          sha256sum PeerLens.zip > SHA256SUMS
+          git rev-parse HEAD > REVISION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peerlens-${{ github.sha }}
+          path: |
+            PeerLens.zip
+            SHA256SUMS
+            REVISION
+          if-no-files-found: error
+          retention-days: 14

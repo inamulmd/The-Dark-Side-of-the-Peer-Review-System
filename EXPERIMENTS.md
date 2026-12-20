@@ -2,6 +2,12 @@
 
 **Controlled software measurements · independent research study pending.** [Project index](PROJECT_STATUS.md) · [Research questions](docs/research/PROPOSAL.md) · [Data and labeling plan](docs/research/DATA.md) · [Algorithms](docs/architecture/AI.md)
 
+### Phase 12 · 20 December 2026
+
+**Integration and recovery.** The opt-in [rehearsal](backend/tests/rehearsal.py) used a generated study with repeated patient samples, a shared-institution hold and two independent reviewer accounts per round. A local Qwen suggestion passed the source-quote check. The first reviewer edited the wording before submission. Scores of 1 and 5 prompted examination. The scripted editor requested a major revision, compared the new version and released acceptance after two more reports. The author could not read a private decision. The accepted dashboard entry and two release events matched. The run took 89.17 seconds, excluding restoration.
+
+The deterministic subsets of `20261220T073408225080Z` and `20261220T073418734258Z` matched the Phase 11 digest below. The separate [recovery drill](infrastructure/scripts/restore-check.ps1) restored a custom-format dump into a fresh database on the temporary server. Counts and sorted row digests matched for one manuscript, two versions, two documents, four reviews, two editor decisions, two releases and 110 audit records. One restore took 779 ms, excluding backup and server setup. The [commands and scope](docs/DEPLOYMENT.md) distinguish scripted integration from independent grading and off-site recovery.
+
 ### Phase 11 · 19 December 2026
 
 The [reproduction guide](research/experiments/phase11/README.md) defines each input, metric and limitation. Run `20261219T063035443819Z` used the four original ranking probes and separate controlled examples for the other tasks. The review cache contains six local Qwen outputs from 18 December. The job cache contains three disposable database runs. Both are identified by hash in the manifest. The deterministic ranking, conflict, matching and domain data matched replay `20261219T062842993681Z` with digest `5034d508b4cf5b6bbf541ea9249c75217a154303040dc39a7484a7ed020e0cf6`. No submitted paper or independent grade was used.

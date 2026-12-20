@@ -1,0 +1,478 @@
+experiment,method,metric,value
+ranking,A,fill@5,1.0
+ranking,A,P@3,
+ranking,A,P@5,
+ranking,A,R@5,
+ranking,A,R@10,
+ranking,A,nDCG@5,
+ranking,A,MRR,
+ranking,A,n,4
+ranking,A,same_top5_as_D,0.0
+ranking,A,slots_filled,8
+ranking,A,load_sd,0.31622776601683794
+ranking,A,overloads,0
+ranking,A,conflict_rate,
+ranking,B,fill@5,1.0
+ranking,B,P@3,
+ranking,B,P@5,
+ranking,B,R@5,
+ranking,B,R@10,
+ranking,B,nDCG@5,
+ranking,B,MRR,
+ranking,B,n,4
+ranking,B,same_top5_as_D,0.0
+ranking,B,slots_filled,8
+ranking,B,load_sd,0.3872983346207417
+ranking,B,overloads,0
+ranking,B,conflict_rate,
+ranking,C,fill@5,1.0
+ranking,C,P@3,
+ranking,C,P@5,
+ranking,C,R@5,
+ranking,C,R@10,
+ranking,C,nDCG@5,
+ranking,C,MRR,
+ranking,C,n,4
+ranking,C,same_top5_as_D,0.0
+ranking,C,slots_filled,8
+ranking,C,load_sd,0.3872983346207417
+ranking,C,overloads,0
+ranking,C,conflict_rate,
+ranking,D,fill@5,1.0
+ranking,D,P@3,
+ranking,D,P@5,
+ranking,D,R@5,
+ranking,D,R@10,
+ranking,D,nDCG@5,
+ranking,D,MRR,
+ranking,D,n,4
+ranking,D,same_top5_as_D,1.0
+ranking,D,slots_filled,8
+ranking,D,load_sd,0.3872983346207417
+ranking,D,overloads,0
+ranking,D,conflict_rate,
+ranking,D S drop,fill@5,1.0
+ranking,D S drop,P@3,
+ranking,D S drop,P@5,
+ranking,D S drop,R@5,
+ranking,D S drop,R@10,
+ranking,D S drop,nDCG@5,
+ranking,D S drop,MRR,
+ranking,D S drop,n,4
+ranking,D S drop,same_top5_as_D,0.0
+ranking,D S drop,slots_filled,8
+ranking,D S drop,load_sd,0.3872983346207417
+ranking,D S drop,overloads,0
+ranking,D S drop,conflict_rate,
+ranking,D S -0.05,fill@5,1.0
+ranking,D S -0.05,P@3,
+ranking,D S -0.05,P@5,
+ranking,D S -0.05,R@5,
+ranking,D S -0.05,R@10,
+ranking,D S -0.05,nDCG@5,
+ranking,D S -0.05,MRR,
+ranking,D S -0.05,n,4
+ranking,D S -0.05,same_top5_as_D,1.0
+ranking,D S -0.05,slots_filled,8
+ranking,D S -0.05,load_sd,0.3872983346207417
+ranking,D S -0.05,overloads,0
+ranking,D S -0.05,conflict_rate,
+ranking,D S +0.05,fill@5,1.0
+ranking,D S +0.05,P@3,
+ranking,D S +0.05,P@5,
+ranking,D S +0.05,R@5,
+ranking,D S +0.05,R@10,
+ranking,D S +0.05,nDCG@5,
+ranking,D S +0.05,MRR,
+ranking,D S +0.05,n,4
+ranking,D S +0.05,same_top5_as_D,1.0
+ranking,D S +0.05,slots_filled,8
+ranking,D S +0.05,load_sd,0.3872983346207417
+ranking,D S +0.05,overloads,0
+ranking,D S +0.05,conflict_rate,
+ranking,D E drop,fill@5,1.0
+ranking,D E drop,P@3,
+ranking,D E drop,P@5,
+ranking,D E drop,R@5,
+ranking,D E drop,R@10,
+ranking,D E drop,nDCG@5,
+ranking,D E drop,MRR,
+ranking,D E drop,n,4
+ranking,D E drop,same_top5_as_D,0.5
+ranking,D E drop,slots_filled,8
+ranking,D E drop,load_sd,0.3872983346207417
+ranking,D E drop,overloads,0
+ranking,D E drop,conflict_rate,
+ranking,D E -0.05,fill@5,1.0
+ranking,D E -0.05,P@3,
+ranking,D E -0.05,P@5,
+ranking,D E -0.05,R@5,
+ranking,D E -0.05,R@10,
+ranking,D E -0.05,nDCG@5,
+ranking,D E -0.05,MRR,
+ranking,D E -0.05,n,4
+ranking,D E -0.05,same_top5_as_D,1.0
+ranking,D E -0.05,slots_filled,8
+ranking,D E -0.05,load_sd,0.3872983346207417
+ranking,D E -0.05,overloads,0
+ranking,D E -0.05,conflict_rate,
+ranking,D E +0.05,fill@5,1.0
+ranking,D E +0.05,P@3,
+ranking,D E +0.05,P@5,
+ranking,D E +0.05,R@5,
+ranking,D E +0.05,R@10,
+ranking,D E +0.05,nDCG@5,
+ranking,D E +0.05,MRR,
+ranking,D E +0.05,n,4
+ranking,D E +0.05,same_top5_as_D,1.0
+ranking,D E +0.05,slots_filled,8
+ranking,D E +0.05,load_sd,0.3872983346207417
+ranking,D E +0.05,overloads,0
+ranking,D E +0.05,conflict_rate,
+ranking,D P drop,fill@5,1.0
+ranking,D P drop,P@3,
+ranking,D P drop,P@5,
+ranking,D P drop,R@5,
+ranking,D P drop,R@10,
+ranking,D P drop,nDCG@5,
+ranking,D P drop,MRR,
+ranking,D P drop,n,4
+ranking,D P drop,same_top5_as_D,1.0
+ranking,D P drop,slots_filled,8
+ranking,D P drop,load_sd,0.3872983346207417
+ranking,D P drop,overloads,0
+ranking,D P drop,conflict_rate,
+ranking,D P -0.05,fill@5,1.0
+ranking,D P -0.05,P@3,
+ranking,D P -0.05,P@5,
+ranking,D P -0.05,R@5,
+ranking,D P -0.05,R@10,
+ranking,D P -0.05,nDCG@5,
+ranking,D P -0.05,MRR,
+ranking,D P -0.05,n,4
+ranking,D P -0.05,same_top5_as_D,1.0
+ranking,D P -0.05,slots_filled,8
+ranking,D P -0.05,load_sd,0.3872983346207417
+ranking,D P -0.05,overloads,0
+ranking,D P -0.05,conflict_rate,
+ranking,D P +0.05,fill@5,1.0
+ranking,D P +0.05,P@3,
+ranking,D P +0.05,P@5,
+ranking,D P +0.05,R@5,
+ranking,D P +0.05,R@10,
+ranking,D P +0.05,nDCG@5,
+ranking,D P +0.05,MRR,
+ranking,D P +0.05,n,4
+ranking,D P +0.05,same_top5_as_D,1.0
+ranking,D P +0.05,slots_filled,8
+ranking,D P +0.05,load_sd,0.3872983346207417
+ranking,D P +0.05,overloads,0
+ranking,D P +0.05,conflict_rate,
+ranking,D A drop,fill@5,1.0
+ranking,D A drop,P@3,
+ranking,D A drop,P@5,
+ranking,D A drop,R@5,
+ranking,D A drop,R@10,
+ranking,D A drop,nDCG@5,
+ranking,D A drop,MRR,
+ranking,D A drop,n,4
+ranking,D A drop,same_top5_as_D,1.0
+ranking,D A drop,slots_filled,8
+ranking,D A drop,load_sd,0.3872983346207417
+ranking,D A drop,overloads,0
+ranking,D A drop,conflict_rate,
+ranking,D A -0.05,fill@5,1.0
+ranking,D A -0.05,P@3,
+ranking,D A -0.05,P@5,
+ranking,D A -0.05,R@5,
+ranking,D A -0.05,R@10,
+ranking,D A -0.05,nDCG@5,
+ranking,D A -0.05,MRR,
+ranking,D A -0.05,n,4
+ranking,D A -0.05,same_top5_as_D,1.0
+ranking,D A -0.05,slots_filled,8
+ranking,D A -0.05,load_sd,0.3872983346207417
+ranking,D A -0.05,overloads,0
+ranking,D A -0.05,conflict_rate,
+ranking,D A +0.05,fill@5,1.0
+ranking,D A +0.05,P@3,
+ranking,D A +0.05,P@5,
+ranking,D A +0.05,R@5,
+ranking,D A +0.05,R@10,
+ranking,D A +0.05,nDCG@5,
+ranking,D A +0.05,MRR,
+ranking,D A +0.05,n,4
+ranking,D A +0.05,same_top5_as_D,1.0
+ranking,D A +0.05,slots_filled,8
+ranking,D A +0.05,load_sd,0.3872983346207417
+ranking,D A +0.05,overloads,0
+ranking,D A +0.05,conflict_rate,
+ranking,D T drop,fill@5,1.0
+ranking,D T drop,P@3,
+ranking,D T drop,P@5,
+ranking,D T drop,R@5,
+ranking,D T drop,R@10,
+ranking,D T drop,nDCG@5,
+ranking,D T drop,MRR,
+ranking,D T drop,n,4
+ranking,D T drop,same_top5_as_D,1.0
+ranking,D T drop,slots_filled,8
+ranking,D T drop,load_sd,0.3872983346207417
+ranking,D T drop,overloads,0
+ranking,D T drop,conflict_rate,
+ranking,D T -0.05,fill@5,1.0
+ranking,D T -0.05,P@3,
+ranking,D T -0.05,P@5,
+ranking,D T -0.05,R@5,
+ranking,D T -0.05,R@10,
+ranking,D T -0.05,nDCG@5,
+ranking,D T -0.05,MRR,
+ranking,D T -0.05,n,4
+ranking,D T -0.05,same_top5_as_D,1.0
+ranking,D T -0.05,slots_filled,8
+ranking,D T -0.05,load_sd,0.3872983346207417
+ranking,D T -0.05,overloads,0
+ranking,D T -0.05,conflict_rate,
+ranking,D T +0.05,fill@5,1.0
+ranking,D T +0.05,P@3,
+ranking,D T +0.05,P@5,
+ranking,D T +0.05,R@5,
+ranking,D T +0.05,R@10,
+ranking,D T +0.05,nDCG@5,
+ranking,D T +0.05,MRR,
+ranking,D T +0.05,n,4
+ranking,D T +0.05,same_top5_as_D,1.0
+ranking,D T +0.05,slots_filled,8
+ranking,D T +0.05,load_sd,0.3872983346207417
+ranking,D T +0.05,overloads,0
+ranking,D T +0.05,conflict_rate,
+ranking,D content only,fill@5,1.0
+ranking,D content only,P@3,
+ranking,D content only,P@5,
+ranking,D content only,R@5,
+ranking,D content only,R@10,
+ranking,D content only,nDCG@5,
+ranking,D content only,MRR,
+ranking,D content only,n,4
+ranking,D content only,same_top5_as_D,1.0
+ranking,D content only,slots_filled,8
+ranking,D content only,load_sd,0.3872983346207417
+ranking,D content only,overloads,0
+ranking,D content only,conflict_rate,
+conflicts,direct alert,n,11
+conflicts,direct alert,tp,6
+conflicts,direct alert,fp,0
+conflicts,direct alert,fn,1
+conflicts,direct alert,tn,4
+conflicts,direct alert,precision,1.0
+conflicts,direct alert,recall,0.8571428571428571
+conflicts,direct alert,f1,0.9230769230769231
+conflicts,direct alert,fpr,0.0
+conflicts,direct alert,fnr,0.14285714285714285
+conflicts,direct block,n,11
+conflicts,direct block,tp,2
+conflicts,direct block,fp,0
+conflicts,direct block,fn,0
+conflicts,direct block,tn,9
+conflicts,direct block,precision,1.0
+conflicts,direct block,recall,1.0
+conflicts,direct block,f1,1.0
+conflicts,direct block,fpr,0.0
+conflicts,direct block,fnr,0.0
+conflicts,graph alert,n,11
+conflicts,graph alert,tp,7
+conflicts,graph alert,fp,0
+conflicts,graph alert,fn,0
+conflicts,graph alert,tn,4
+conflicts,graph alert,precision,1.0
+conflicts,graph alert,recall,1.0
+conflicts,graph alert,f1,1.0
+conflicts,graph alert,fpr,0.0
+conflicts,graph alert,fnr,0.0
+conflicts,graph block,n,11
+conflicts,graph block,tp,2
+conflicts,graph block,fp,0
+conflicts,graph block,fn,0
+conflicts,graph block,tn,9
+conflicts,graph block,precision,1.0
+conflicts,graph block,recall,1.0
+conflicts,graph block,f1,1.0
+conflicts,graph block,fpr,0.0
+conflicts,graph block,fnr,0.0
+similarity,hybrid,n,48
+similarity,hybrid,tp,11
+similarity,hybrid,fp,0
+similarity,hybrid,fn,1
+similarity,hybrid,tn,36
+similarity,hybrid,precision,1.0
+similarity,hybrid,recall,0.9166666666666666
+similarity,hybrid,f1,0.9565217391304348
+similarity,hybrid,fpr,0.0
+similarity,hybrid,fnr,0.08333333333333333
+similarity,hybrid,exact_hits,4
+similarity,hybrid,paraphrase_hits,3
+similarity,hybrid,attributed_hits,4
+similarity,hybrid,unrelated_hits,0
+similarity,hybrid,quotation_and_citation,4
+similarity,ngram,n,48
+similarity,ngram,tp,8
+similarity,ngram,fp,0
+similarity,ngram,fn,4
+similarity,ngram,tn,36
+similarity,ngram,precision,1.0
+similarity,ngram,recall,0.6666666666666666
+similarity,ngram,f1,0.8
+similarity,ngram,fpr,0.0
+similarity,ngram,fnr,0.3333333333333333
+similarity,ngram,exact_hits,4
+similarity,ngram,paraphrase_hits,0
+similarity,ngram,attributed_hits,4
+similarity,ngram,unrelated_hits,0
+similarity,semantic,n,48
+similarity,semantic,tp,11
+similarity,semantic,fp,0
+similarity,semantic,fn,1
+similarity,semantic,tn,36
+similarity,semantic,precision,1.0
+similarity,semantic,recall,0.9166666666666666
+similarity,semantic,f1,0.9565217391304348
+similarity,semantic,fpr,0.0
+similarity,semantic,fnr,0.08333333333333333
+similarity,semantic,exact_hits,4
+similarity,semantic,paraphrase_hits,3
+similarity,semantic,attributed_hits,4
+similarity,semantic,unrelated_hits,0
+similarity,tfidf,n,48
+similarity,tfidf,tp,8
+similarity,tfidf,fp,0
+similarity,tfidf,fn,4
+similarity,tfidf,tn,36
+similarity,tfidf,precision,1.0
+similarity,tfidf,recall,0.6666666666666666
+similarity,tfidf,f1,0.8
+similarity,tfidf,fpr,0.0
+similarity,tfidf,fnr,0.3333333333333333
+similarity,tfidf,exact_hits,4
+similarity,tfidf,paraphrase_hits,0
+similarity,tfidf,attributed_hits,4
+similarity,tfidf,unrelated_hits,0
+review,direct,n,2
+review,direct,shown,2
+review,direct,target_in_context,0.0
+review,direct,quote_accuracy,1.0
+review,direct,cited_target,0.0
+review,direct,mean_ms,22468.38980000757
+review,direct,mean_total_tokens,296.5
+review,direct,api_usd,0.0
+review,direct,support,
+review,direct,unsupported,
+review,direct,usefulness,
+review,direct,relevance,
+review,retrieval,n,2
+review,retrieval,shown,2
+review,retrieval,target_in_context,1.0
+review,retrieval,quote_accuracy,1.0
+review,retrieval,cited_target,1.0
+review,retrieval,mean_ms,27834.83934999822
+review,retrieval,mean_total_tokens,281.0
+review,retrieval,api_usd,0.0
+review,retrieval,support,
+review,retrieval,unsupported,
+review,retrieval,usefulness,
+review,retrieval,relevance,
+review,team,n,2
+review,team,shown,2
+review,team,target_in_context,1.0
+review,team,quote_accuracy,1.0
+review,team,cited_target,1.0
+review,team,mean_ms,42944.851350002864
+review,team,mean_total_tokens,478.0
+review,team,api_usd,0.0
+review,team,support,
+review,team,unsupported,
+review,team,usefulness,
+review,team,relevance,
+domains,keyword,subset_accuracy,0.625
+domains,keyword,micro_f1,0.8
+domains,keyword,macro_f1,0.6666666666666666
+domains,keyword,supported,9
+domains,keyword,precision,1.0
+domains,keyword,recall,0.6666666666666666
+domains,keyword,abstained,2
+domains,tfidf,subset_accuracy,1.0
+domains,tfidf,micro_f1,1.0
+domains,tfidf,macro_f1,1.0
+domains,tfidf,supported,9
+domains,tfidf,precision,1.0
+domains,tfidf,recall,1.0
+domains,tfidf,abstained,0
+domains,prototype,subset_accuracy,1.0
+domains,prototype,micro_f1,1.0
+domains,prototype,macro_f1,1.0
+domains,prototype,supported,9
+domains,prototype,precision,1.0
+domains,prototype,recall,1.0
+domains,prototype,abstained,0
+bench,First embedding incl. load,n,1
+bench,First embedding incl. load,mean_ms,1352.2134000086226
+bench,First embedding incl. load,p50_ms,1352.2134000086226
+bench,First embedding incl. load,p95_ms,1352.2134000086226
+bench,First embedding incl. load,max_ms,1352.2134000086226
+bench,First embedding incl. load,warmups,0
+bench,Embedding,n,30
+bench,Embedding,mean_ms,11.804739997993844
+bench,Embedding,p50_ms,11.388399987481534
+bench,Embedding,p95_ms,13.886400003684685
+bench,Embedding,max_ms,16.399000014644116
+bench,Embedding,warmups,5
+bench,Ranking A–D together,n,30
+bench,Ranking A–D together,mean_ms,228.27038333343808
+bench,Ranking A–D together,p50_ms,136.21739999507554
+bench,Ranking A–D together,p95_ms,593.1668999837711
+bench,Ranking A–D together,max_ms,643.6386999848764
+bench,Ranking A–D together,warmups,5
+bench,One page incl. container,n,3
+bench,One page incl. container,mean_ms,1662.73766666806
+bench,One page incl. container,p50_ms,1669.2016999877524
+bench,One page incl. container,p95_ms,1677.6095000095665
+bench,One page incl. container,max_ms,1677.6095000095665
+bench,One page incl. container,warmups,0
+bench,One page incl. container,pdf_bytes,1442
+bench,Valid extraction after rejection,n,1
+bench,Valid extraction after rejection,mean_ms,1750.383700011298
+bench,Valid extraction after rejection,p50_ms,1750.383700011298
+bench,Valid extraction after rejection,p95_ms,1750.383700011298
+bench,Valid extraction after rejection,max_ms,1750.383700011298
+bench,Valid extraction after rejection,warmups,0
+bench,Index job incl. enqueue and fetch,n,3
+bench,Index job incl. enqueue and fetch,mean_ms,790.3169999966243
+bench,Index job incl. enqueue and fetch,p50_ms,257.73599999956787
+bench,Index job incl. enqueue and fetch,p95_ms,1888.181499991333
+bench,Index job incl. enqueue and fetch,max_ms,1888.181499991333
+bench,Health · 1 client,n,30
+bench,Health · 1 client,mean_ms,21.389559997866552
+bench,Health · 1 client,p50_ms,16.58350002253428
+bench,Health · 1 client,p95_ms,39.34439999284223
+bench,Health · 1 client,max_ms,39.89549999823794
+bench,Health · 1 client,errors,0
+bench,Health · 1 client,attempts,30
+bench,Health · 1 client,success_per_second,46.462197890813805
+bench,Health · 1 client,warmup_errors,0
+bench,Health · 5 clients,n,30
+bench,Health · 5 clients,mean_ms,39.68880999600515
+bench,Health · 5 clients,p50_ms,39.101800008211285
+bench,Health · 5 clients,p95_ms,53.914999996777624
+bench,Health · 5 clients,max_ms,61.82169998646714
+bench,Health · 5 clients,errors,0
+bench,Health · 5 clients,attempts,30
+bench,Health · 5 clients,success_per_second,121.21280686668283
+bench,Health · 5 clients,warmup_errors,0
+bench,Health · 10 clients,n,30
+bench,Health · 10 clients,mean_ms,102.65897000014472
+bench,Health · 10 clients,p50_ms,82.06960000097752
+bench,Health · 10 clients,p95_ms,189.26000001374632
+bench,Health · 10 clients,max_ms,197.34879999305122
+bench,Health · 10 clients,errors,0
+bench,Health · 10 clients,attempts,30
+bench,Health · 10 clients,success_per_second,91.1503631580415
+bench,Health · 10 clients,warmup_errors,0

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PeerLens AI · Synopsis and defense guide</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}
+body{margin:0;background:#e2e9ed;color:#16283b;font:12pt/1.43 'Times New Roman',serif}
+section{position:relative;background:white;width:210mm;height:296.8mm;margin:14px auto;padding:24mm 24mm 23mm;break-after:page}
+section:last-child{break-after:auto}header,footer{position:absolute;left:24mm;right:24mm;display:flex;justify-content:space-between;font:9pt Arial;color:#26506b}
+header{top:13mm;border-bottom:1px solid #aec3cd;padding-bottom:3mm}footer{bottom:12mm;border-top:1px solid #aec3cd;padding-top:2.5mm}
+h1,h2,h3{font-family:Arial,sans-serif;line-height:1.13;color:#103459;margin:0 0 15pt}
+h1{font-size:24pt;letter-spacing:-.6pt}h2{font-size:14pt;color:#0d6565;margin:14pt 0 6pt}
+p{margin:0 0 8pt}a{color:#125976;text-decoration:none}small,figcaption{font:10pt/1.4 Arial;color:#29536b}
+table{border-collapse:collapse;width:100%;font:10.5pt/1.37 Arial;margin:9pt 0 12pt}th,td{text-align:left;vertical-align:top;padding:6pt 6pt;border-bottom:1px solid #bed0da}th{background:#e6eff3;color:#0e435a}td:first-child{font-weight:bold;color:#163e5a}
+pre{font:10.5pt/1.48 Consolas,monospace;white-space:pre-wrap;background:#edf4f5;padding:12pt}
+figure{margin:12pt 0}figcaption{margin-top:6pt}.lead{font-size:15pt;line-height:1.34;color:#215977}
+.hero{margin:29mm 0 18mm;border-top:4px solid #106f74;padding-top:8mm}.hero h1{font-size:28pt;margin:8mm 0}
+.sign{margin-top:20mm;line-height:3}.chart{display:grid;grid-template-columns:116px 1fr 60px;gap:9px;align-items:center;font:11pt Arial}
+.chart b{display:block;background:#16726d;height:13px}.chart i{background:#e6eef1}.chart strong{font-size:10pt;text-align:right}
+.toc{display:flex;justify-content:space-between;border-bottom:1px dotted #bacad1;padding:3pt 0}
+.refs p{font-size:11pt;margin-bottom:9pt;padding-left:18pt;text-indent:-18pt}
+.flow{background:#f2f6f7;text-align:center;padding:10pt;font:11pt/1.7 Arial}.flow b{color:#105866}.flow span{display:inline-block;background:white;padding:3pt 9pt;border:1px solid #7296a5;margin:3pt}
+.flow .oval{border-radius:50%;padding:6pt 15pt}.eq{padding:8pt 10pt;border-left:3pt solid #16726d;background:#f2f6f7;font:italic 13pt/1.6 Georgia}
+@media print{body{background:white}section{margin:0}}
+@media screen and (max-width:800px){section{width:100%;height:auto;margin:0 0 10px;padding:18mm 5vw}header,footer{left:5vw;right:5vw}header{top:5mm}footer{bottom:5mm}.hero h1{font-size:22pt}table{font-size:9pt}td,th{padding:4pt}}
+section{height:auto;min-height:296mm;padding-bottom:25mm}#p2 h2{font-size:12.5pt;margin-top:10pt}#p2{font-size:11.5pt} @media screen and (max-width:800px){section{min-height:0}} @media print{section{min-height:295mm}}</style>
+<body>
+<section id="p1"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Project synopsis</h1>
+<p class="lead">Explainable Reviewer Recommendation Under Conflict and Workload Constraints for Human-Led Academic Peer Review</p>
+<p>Md Inamul Haque · B.Tech final-year major project</p>
+<h2>Problem</h2>
+<p>A researcher may be an excellent topic match but have a disqualifying relationship, a full workload or little verified evidence. Editors need to see these distinctions before issuing invitations.</p>
+<h2>Objective</h2>
+<p>Connect a reviewer recommendation to its source evidence and preserve an explicit human decision at invitation, review submission and author release.</p>
+<h2>Implementation</h2>
+<p>Next.js, FastAPI, PostgreSQL and pgvector support a versioned editorial workflow. A restricted process extracts PDF text. MiniLM represents passages locally. Four ranking methods compare candidates after screening. A local Qwen model can propose a comment linked to an exact quotation. Reviewers choose what to submit.</p>
+<h2>Outcome</h2>
+<p>A two-round synthetic rehearsal produced a major revision followed by acceptance. A recovery drill matched seven tables. In a separate four-paper simulation, all methods filled eight slots without overload. Keyword matching had lower utilization dispersion than the hybrid in this sample. Independent relevance data are still required.</p>
+<h2>How to use this guide</h2>
+<p>Page 2 contains a timed demonstration. Pages 3–12 contain 50 viva questions. Pages 13–14 cover technical interviews, limitations and a résumé draft. The report and slides provide the detailed evidence.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>1 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p2"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Five-minute demonstration</h1>
+<small>Use the supplied slides and evaluation results for a repeatable walkthrough. The test database is temporary. Its example is separate from any personal account.</small>
+<h2>0:00–0:40   Introduce the paper</h2>
+<p>Show slide 2. “Imagine a study with four observations per patient. If a patient appears in both training and testing, performance can look better than it is. The editor needs a reviewer who understands this risk. PeerLens helps find that person and keeps the decision with the editor.”</p>
+<h2>0:40–1:30   Explain routing and screening</h2>
+<p>Show slides 4 and 6. “The author submits a version. An administrator routes its ID. The editor checks the extracted text and builds the index. Here a shared project pauses an invitation. I can inspect the path and the editor’s evidence. A confirmed author match would block the invitation.”</p>
+<h2>1:30–2:20   Read a ranking</h2>
+<p>Show slide 7. “The score separates semantic fit, keywords, publications, availability and timeliness. For the worked example in the report the terms add to 0.63. The ranking cannot override a block. The editor chooses a candidate and the application checks capacity again.”</p>
+<h2>2:20–3:10   Check a review</h2>
+<p>Show slide 8. “The reviewer accepts the invitation and reads the permitted copy. The model suggests a concern about patient samples. I check the quotation and surrounding methods, then edit the comment to ‘Separate patients across splits.’ A reviewer signs off on the report.”</p>
+<h2>3:10–4:15   Show the release boundary</h2>
+<p>Show slides 9–10 and 15. “These screenshots use a separate table-label example. The author sees only released comments. The editor can compare versions and record a judgment. In the patient case the first scores were 1 and 5. The revision separated patients, two new reviews supported it and the editor released acceptance.”</p>
+<h2>4:15–5:00   Close with the evidence</h2>
+<p>Show slides 11 and 16. “All methods filled the eight simulated positions. Hybrid and semantic dispersion were equal. A restore check matched seven tables. The next question is whether independent experts would rate the hybrid shortlist more highly.”</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>2 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p3"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>The editorial problem</h1>
+<h2>1. What problem does PeerLens solve?</h2>
+<p>It helps editors find qualified, available reviewers and shows the evidence and restrictions behind each potential invitation.</p>
+<h2>2. Who makes the final decision?</h2>
+<p>The assigned editor evaluates submitted reports, records the decision privately and chooses which comments to release.</p>
+<h2>3. Why keep the administrator separate?</h2>
+<p>An administrator can route a submission by identifier and grant roles without routinely reading the manuscript.</p>
+<h2>4. How does an author know a submission succeeded?</h2>
+<p>The manuscript list shows Submitted and the version number. An editor still needs to screen it before review.</p>
+<h2>5. Why can an author also have the reviewer role?</h2>
+<p>Roles describe permissions across the system. A separate identity check prevents a person from reviewing their own submission.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>3 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p4"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Roles and scope</h1>
+<h2>6. What is single-blind review?</h2>
+<p>The reviewer can see the author’s identity. The released report is presented to the author without disclosing the reviewer’s identity.</p>
+<h2>7. What additional step does double-blind review require?</h2>
+<p>An editor must inspect and approve a separate anonymous copy. Details in prose can still reveal identity.</p>
+<h2>8. Why use immutable versions?</h2>
+<p>A frozen version preserves the exact content that supported a ranking, a quotation or an earlier decision.</p>
+<h2>9. What is novel about the implementation?</h2>
+<p>It connects explicit conflict evidence and capacity checks to inspectable rankings, version-specific reviews and a separate release action.</p>
+<h2>10. What is outside the project’s scope?</h2>
+<p>It cannot certify scientific truth, guarantee anonymity or establish that a similarity match is misconduct.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>4 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p5"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Architecture</h1>
+<h2>11. Why use a modular monolith?</h2>
+<p>The workflow shares authorization and transactional state. One API keeps those transitions together while workers handle expensive tasks.</p>
+<h2>12. Why PostgreSQL?</h2>
+<p>Constraints, transactions and row policies support interdependent records such as invitations, versions, reviews and releases.</p>
+<h2>13. Why use pgvector?</h2>
+<p>It stores vectors with their version references so the application can apply access boundaries in the same datastore.</p>
+<h2>14. What does FastAPI contribute?</h2>
+<p>Typed request validation and route dependencies let the API reject invalid inputs and check a session before a command runs.</p>
+<h2>15. Why use Next.js?</h2>
+<p>It serves the role-specific interface and proxies API calls through the same origin used by the browser.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>5 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p6"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Workflow reliability</h1>
+<h2>16. Why isolate PDF parsing?</h2>
+<p>The input is untrusted. A restricted container limits the parser’s access to the computer and its network.</p>
+<h2>17. Why might extraction fail?</h2>
+<p>A scanned PDF may contain only images. This version requires a searchable replacement because it has no OCR.</p>
+<h2>18. What does an HTTP 202 response mean?</h2>
+<p>The application accepted work for processing. The caller must follow the job location to find its eventual result or failure.</p>
+<h2>19. How are conflicting edits detected?</h2>
+<p>A command includes the revision it read. A stale revision requires a fresh read before another change.</p>
+<h2>20. Why recheck at invitation time?</h2>
+<p>A reviewer may have taken another assignment or declared a relationship since the ranking was calculated.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>6 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p7"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Text representations</h1>
+<h2>21. What is Jaccard similarity?</h2>
+<p>It divides the size of the intersection of two sets by the size of their union. It rewards exact shared keywords.</p>
+<h2>22. How does TF-IDF differ?</h2>
+<p>It gives common words less weight and uses a vector representation of terms and adjacent word pairs.</p>
+<h2>23. What is cosine similarity?</h2>
+<p>It divides the vector dot product by the product of the vector lengths. Similar directions yield higher values.</p>
+<h2>24. What is an embedding?</h2>
+<p>It is a learned numerical representation. The local encoder produces 384 values for each encoded passage.</p>
+<h2>25. Why combine title and abstract?</h2>
+<p>The title is concise while the abstract supplies context. The default paper representation gives the abstract twice the title’s weight.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>7 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p8"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Scoring choices</h1>
+<h2>26. What contributes to the hybrid score?</h2>
+<p>The defaults are 40% semantic fit, 25% keyword coverage, 15% publication match and 10% each for capacity and timeliness.</p>
+<h2>27. How is publication evidence selected?</h2>
+<p>The ranker uses up to three qualifying prior works after checking verification, dates and duplication.</p>
+<h2>28. What if publication evidence is absent?</h2>
+<p>Its content weight is redistributed across the available content terms. The editor can inspect which terms were available.</p>
+<h2>29. What is timeliness smoothing?</h2>
+<p>Adding two timely cases and four total cases to the historical counts gives a new reviewer a starting value of one half.</p>
+<h2>30. Why is a conflict a separate gate?</h2>
+<p>A high topical score cannot compensate for authorship or a confirmed disqualifying relationship.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>8 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p9"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Eligibility and capacity</h1>
+<h2>31. What is a hold?</h2>
+<p>An unresolved finding pauses the invitation. The editor must investigate and record a defensible resolution.</p>
+<h2>32. What does the graph add?</h2>
+<p>It can reveal an indirect connection such as a shared collaborator. The evidence path lets an editor assess it.</p>
+<h2>33. How is remaining capacity measured?</h2>
+<p>Subtract active assignments and reservations from capacity, then divide by capacity. A full reviewer cannot receive a new invitation.</p>
+<h2>34. Does the hybrid guarantee a fair global allocation?</h2>
+<p>No. It orders candidates for an editor considering one paper. A global optimizer would need a joint objective and constraints.</p>
+<h2>35. What is retrieval-augmented generation?</h2>
+<p>A search step selects relevant passages, which the model uses as context when drafting feedback.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>9 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p10"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Review evidence</h1>
+<h2>36. Why check the cited page and version?</h2>
+<p>A real sentence from a different version can misrepresent the document under review.</p>
+<h2>37. Does a matching quotation prove a criticism?</h2>
+<p>No. The reviewer must decide whether the passage actually supports the interpretation and whether other sections resolve it.</p>
+<h2>38. Can the reviewer reject AI assistance?</h2>
+<p>Yes. The reviewer can dismiss a suggestion or write the review manually and still submit a structured report.</p>
+<h2>39. What does a disagreement alert mean?</h2>
+<p>It draws the editor’s attention to differences such as methodology scores of 1 and 5. It does not determine the outcome.</p>
+<h2>40. Why separate decision and release?</h2>
+<p>The editor has an opportunity to check identities, selected comments and rationale before disclosing the author package.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>10 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p11"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Evaluation design</h1>
+<h2>41. What was the ranking sample size?</h2>
+<p>Four controlled paper probes and ten profiles supported eight simulated reviewer positions per method.</p>
+<h2>42. Which method had the lowest workload dispersion?</h2>
+<p>Keyword matching had a population utilization standard deviation of 0.316. The other three methods each had 0.387.</p>
+<h2>43. Why leave nDCG blank?</h2>
+<p>Discounted cumulative gain needs relevance grades and an ideal order. Treating unjudged pairs as irrelevant would bias the estimate.</p>
+<h2>44. What did the conflict experiment show?</h2>
+<p>The graph found seven positive alerts and direct checks found six. Both methods blocked two confirmed cases.</p>
+<h2>45. Which paraphrase was missed?</h2>
+<p>A library catalogue example escaped even semantic matching. This illustrates the need to inspect false negatives.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>11 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p12"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Interpretation</h1>
+<h2>46. Why did the direct prompt miss both targets?</h2>
+<p>Its context ended after the first four passages. Both intended passages came later, which favored the retrieval methods.</p>
+<h2>47. What did the domain test measure?</h2>
+<p>Exact agreement on all labels for eight examples. Rules matched five sets, while TF-IDF and prototypes each matched eight.</p>
+<h2>48. How did you verify reproducibility?</h2>
+<p>Two deterministic runs produced the same digest for ranking, conflict, passage and domain outputs. Timings are expected to vary.</p>
+<h2>49. What did the recovery drill prove?</h2>
+<p>A dump restored into a fresh database on the temporary server with matching counts and digests for seven selected tables.</p>
+<h2>50. What study should come next?</h2>
+<p>Use a rights-cleared snapshot with blinded relevance grades, examine missing evidence and compare paired results across papers.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>12 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p13"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Technical interview practice</h1>
+<h2>How would you prevent two editors from taking the last available slot?</h2>
+<p>Lock the capacity record in the transaction that rechecks eligibility and creates a reservation. A second transaction must read the updated count. Test with concurrent requests and assert that only one reservation succeeds.</p>
+<h2>Why keep a job separate from the web request?</h2>
+<p>PDF and model work can outlast an HTTP request. Persist an input identity and status, return a job location and let the UI refresh. Repeated requests for the same index should reuse the recorded job.</p>
+<h2>What is the authorization test for an object reference?</h2>
+<p>Request another account’s version with a valid session. Check the response, document endpoint, job results and notifications for disclosures. Repeat after the assignment ends and after a role change.</p>
+<h2>How would you test a model upgrade?</h2>
+<p>Freeze the inputs, retain the old model revision and compare paired outputs on the same eligible pool. Examine retrieval failures, CPU time, memory and changes in ranking contributions before changing defaults.</p>
+<h2>Why use a release record?</h2>
+<p>A private decision may contain material the author should never see. A separately recorded author package lets the system enforce the disclosure boundary and explain exactly what was shared.</p>
+<h2>How would you debug a slow review suggestion?</h2>
+<p>Separate time waiting for a worker from model loading, retrieval, token generation and verification. Measure warm and cold runs separately. Compare models only under a common workload and hardware profile.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>13 &nbsp; / &nbsp; 14</b></footer></section>
+<section id="p14"><header><strong>PeerLens AI</strong><span>Synopsis and defense guide</span></header><main><h1>Limitations and résumé draft</h1>
+<h2>Known limitations</h2>
+<p>The simulated reviewer pool is small. Missing independent grades prevent a conclusion about actual expertise or fairness. Recorded conflicts may be incomplete or out of date. Additional relationship paths can increase the investigation burden.</p>
+<p>English examples overlap the domain vocabulary. One paraphrase went undetected. Text matches require contextual review. Both generation targets appeared after the direct prompt’s cutoff. Exact citations cannot demonstrate the usefulness of feedback.</p>
+<p>The parser needs searchable text. Anonymous copies require manual checking. Local generation may take tens of seconds. The demonstration uses HTTP and an accessible test inbox. Never put private submissions into this configuration. The recovery drill covers selected tables on the same server.</p>
+<h2>Résumé project description</h2>
+<b>PeerLens AI · Academic peer review platform</b>
+<p>Built a role-based manuscript workflow using Next.js, FastAPI, PostgreSQL and pgvector, with PDF processing, conflict screening, reviewer recommendations and editor-controlled decision release.</p>
+<p>Implemented four ranking methods with inspectable score contributions and local evidence retrieval. Tested a two-round revision workflow and verified recovery of seven database tables using synthetic data.</p>
+<h2>Before submitting</h2>
+<p>Review personal contributions and disclose AI-assisted code or writing as required. Confirm the institute’s cover, signature and citation rules. Keep study limitations visible. Only claim an individual contribution that you can demonstrate and explain.</p></main>
+<footer><span>Md Inamul Haque &nbsp; / &nbsp; Haldia Institute of Technology</span><b>14 &nbsp; / &nbsp; 14</b></footer></section>
+</body></html>

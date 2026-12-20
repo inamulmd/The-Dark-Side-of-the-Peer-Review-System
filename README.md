@@ -6,6 +6,20 @@ B.Tech major project · Md Inamul Haque · Haldia Institute of Technology
 
 [Implementation status](PROJECT_STATUS.md) · [Design](ARCHITECTURE.md) · [Requirements](docs/requirements/SRS.md) · [Research protocol](EXPERIMENTS.md)
 
+## Start here
+
+**Phase 12 · Local release and academic materials** · [Delivery guide](docs/DEPLOYMENT.md) · [Report, paper, slides and viva](docs/final/README.md)
+
+Open `docs/final/Start.html` in a browser for a five-step example. It works offline without signing in. The fictional example reached acceptance after two rounds. Your own submitted manuscript stays in the editorial queue until an editor handles it.
+
+For an installed copy with a production build, run the following command from the project root. On a new machine follow the [first installation instructions](docs/DEPLOYMENT.md#first-installation-or-upgrade) first.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File infrastructure/scripts/preview.ps1 -Action Start
+```
+
+Open [PeerLens](http://127.0.0.1:3000/login). Use `-Action Status` to check readiness or `-Action Stop` before switching to development mode. The full opt-in [rehearsal and recovery drill](docs/DEPLOYMENT.md#repeat-the-23-step-check) runs on a disposable database and requires the local review model.
+
 ## What works locally
 
 PeerLens uses Next.js, FastAPI, PostgreSQL with pgvector and a local Mailpit inbox. Authors submit private PDFs. Administrators route papers by ID. Editors can compare four reviewer rankings, investigate conflicts, check similarity against permitted excerpts and invite reviewers. Reviewers can search their assigned version, assess optional local suggestions and submit a signed-off review. Editors can compare reviews, request revisions, release decisions and track their assigned papers.
